@@ -7,74 +7,17 @@
     <title>OneLine — One website. One line a day.</title>
     <link rel="icon" href="assets/icon.svg">
     <link rel="stylesheet" href="css/home.css">
+    <script defer src="js/core.js"></script>
     <script defer src="js/home.js"></script>
+    <link rel="stylesheet" href="css/app.css">
+    <script defer src="js/account.js"></script>
+    <script defer src="js/start.js"></script>
 </head>
 <body>
-<header>
-    <div class="wrap bar">
-        <a href="./"><img src="assets/dark.svg" width="128" alt="OneLine home"></a>
-        <nav aria-label="Main" id="links">
-            <button data-open="editor">Playground</button>
-            <button data-open="history">History</button>
-            <button data-open="museum">Museum</button>
-            <button data-open="leaders">Leaderboard</button>
-            <button data-open="community">Community</button>
-            <button class="extra" data-open="help">How it works</button>
-        </nav>
-        <button class="login" data-open="signin">Sign in</button>
-        <button id="menu" aria-label="Navigation" aria-expanded="false" aria-controls="links">
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M2 4h16M2 10h16M2 16h16"/></svg>
-        </button>
-    </div>
-</header>
-<main class="wrap">
-    <section class="hero" aria-labelledby="title">
-        <div>
-            <div class="season">● &nbsp; Season 02 &nbsp; / &nbsp; Pixel City</div>
-            <h1 id="title">One website.<br>One line<br><span>a day.</span></h1>
-            <p>Build a website with developers around the world. Add one line of code every day and see what grows.</p>
-            <div class="actions">
-                <button class="primary" data-open="editor">Start coding ↗</button>
-                <button data-open="watch">Watch live</button>
-            </div>
-        </div>
-        <div class="city">
-            <img src="assets/city.jpg" alt="Pixel City, a seaside town with blue doors, a café and a sunbathing orange cat">
-            <b class="tag">Yuki</b><b class="tag">Ismail</b>
-        </div>
-    </section>
-    <dl>
-        <div><dt>Developers</dt><dd>1,248</dd></div>
-        <div><dt>Countries</dt><dd>42</dd></div>
-        <div><dt>Lines added</dt><dd>3,806</dd></div>
-    </dl>
-    <footer>Season preview · Sample data <button data-open="help">How it works ↗</button></footer>
-</main>
-<dialog aria-labelledby="heading">
-    <form method="dialog"><button aria-label="Close">×</button></form>
-    <small>OneLine / Demo</small>
-    <h2 id="heading"></h2>
-    <div id="content"></div>
-</dialog>
-<template id="editor">
-    <p>Try changing the text between the tags. This preview stays on your device.</p>
-    <label for="line">Your HTML line</label>
-    <input id="line" maxlength="120" spellcheck="false" value="&lt;h1&gt;Hello, Pixel City!&lt;/h1&gt;">
-    <label for="result">Preview</label>
-    <output id="result" for="line"></output>
-    <small>Supported tags — h1, p, strong, em</small>
-</template>
-<template id="watch">
-    <p>Simulated activity · Pixel City</p>
-    <img src="assets/city.jpg" alt="Pixel City">
-    <p id="event"></p>
-    <button class="primary" id="pause">Pause</button>
-</template>
-<template id="history"><p>Sample changes in Pixel City</p><ol></ol></template>
-<template id="museum"><p>Season 01 / The Blank Page</p><output>Hello, world!</output><p>642 developers turned an empty page into our first shared website.</p></template>
-<template id="leaders"><p>Sample ranking by lines contributed this season</p><ol><li>Yuki · 8 lines</li><li>Omar · 7 lines</li><li>Ismail · 6 lines</li></ol></template>
-<template id="community"><p>Season discussion · Sample posts</p><p><strong>Yuki</strong> — What should we add next to the café?</p><p><strong>Omar</strong> — A blue bench facing the sea!</p></template>
-<template id="signin"><p>Accounts are coming soon. You can already try a line of HTML without signing in.</p><button class="primary" data-open="editor">Try the playground ↗</button></template>
-<template id="help"><p>Everyone builds the same website. Each day you get one line of code. Preview changes privately before publishing. The next line unlocks at midnight UTC.</p><p>This demo supports local previews. Publishing opens with accounts.</p><button class="primary" data-open="editor">Try a line ↗</button></template>
+<header></header>
+<main class="wrap" tabindex="-1"></main>
+<footer class="wrap"></footer>
+<div role="status" id="status"></div>
+<noscript>Enable JavaScript to use the OneLine demo.</noscript>
 </body>
 </html>

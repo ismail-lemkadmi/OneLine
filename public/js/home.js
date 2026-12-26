@@ -1,91 +1,27 @@
-const menu = document.querySelector('#menu');
-const nav = document.querySelector('#links');
-const modal = document.querySelector('dialog');
-const content = document.querySelector('#content');
-const events = ['Yuki added a rooftop café.', 'Omar painted the shutters.', 'Ismail planted a palm tree.'];
-let timer;
-
-function toggleMenu(open) {
-  menu.setAttribute('aria-expanded', String(open));
-  nav.classList.toggle('open', open);
-}
-
-menu.onclick = () => {
-  const open = !nav.classList.contains('open');
-  toggleMenu(open);
-  if (open) {
-    nav.querySelector(window.innerWidth > 900 ? '.extra' : 'button').focus();
-  }
+page('home','One website. One line a day.',()=>`
+  <section class="hero">
+    <div>
+      <div class="season">● &nbsp; Season 02 &nbsp; / &nbsp; Pixel City</div>
+      <h1>One website.<br>One line<br><span>a day.</span></h1>
+      <p>Build a website with developers around the world. Add one line of code every day and see what grows.</p>
+      <div class="actions">${link('playground','Start coding ↗','primary')}${link('watch','Watch live')}</div>
+    </div>
+    ${city()}
+  </section>
+  ${stats({Developers:'1,248',Countries:42,'Lines added':(3806+state.lines.length).toLocaleString('en-US')})}`);
+page('watch','Watch live',()=>`
+  ${title('Pixel City','Simulated activity · Season 02')}
+  <div class="grid"><div class="stack">${city()}<div class="row between"><strong id="event"></strong>${btn('pause','Pause')}</div></div>
+  <div class="stack">${feed()}${link('playground','Start coding ↗','primary')}</div></div>`);
+pages.watch.mount = () => {
+  let index = 0, paused = false;
+  const step = () => {
+    if (paused) return;
+    const [name,detail] = activity[index++ % activity.length];
+    $('#event').textContent = name+' · '+detail;
+  };
+  step();
+  const timer = setInterval(step,2500);
+  dispose = () => clearInterval(timer);
+  actions.pause = (_,el) => el.textContent = (paused = !paused) ? 'Resume' : 'Pause';
 };
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && nav.classList.contains('open')) {
-    toggleMenu(false);
-    menu.focus();
-  }
-});
-document.addEventListener('focusin', event => {
-  if (!event.target.closest('header')) toggleMenu(false);
-});
-matchMedia('(max-width: 900px)').onchange = () => toggleMenu(false);
-
-function setupEditor() {
-  const line = content.querySelector('input');
-  const result = content.querySelector('output');
-  line.oninput = () => {
-    // Only text is inserted into an allowlisted element. Never execute input.
-    const match = line.value.trim().match(/^<(h1|p|strong|em)>([^<>]*)<\/\1>$/i);
-    if (!match) {
-      result.textContent = 'Use one supported tag and its closing tag.';
-      return;
-    }
-    const element = document.createElement(match[1]);
-    element.textContent = match[2];
-    result.replaceChildren(element);
-  };
-  line.oninput();
-}
-
-function setupReplay() {
-  const pause = content.querySelector('#pause');
-  let index = 0;
-  function next() {
-    content.querySelector('#event').textContent = events[index];
-    index = (index + 1) % events.length;
-  }
-  next();
-  timer = setInterval(next, 2500);
-  pause.onclick = () => {
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
-      pause.textContent = 'Resume';
-    } else {
-      timer = setInterval(next, 2500);
-      pause.textContent = 'Pause';
-    }
-  };
-}
-
-modal.onclose = () => clearInterval(timer);
-document.addEventListener('click', event => {
-  const trigger = event.target.closest('[data-open]');
-  if (!event.target.closest('header') || trigger) {
-    if (nav.classList.contains('open') && trigger) menu.focus();
-    toggleMenu(false);
-  }
-  if (!trigger) return;
-  const id = trigger.dataset.open;
-  document.querySelector('#heading').textContent = id === 'editor' ? 'Playground' : trigger.textContent;
-  content.replaceChildren(document.getElementById(id).content.cloneNode(true));
-  if (id === 'editor') setupEditor();
-  if (id === 'watch') setupReplay();
-  if (id === 'history') {
-    for (const change of events) {
-      const item = document.createElement('li');
-      item.textContent = change;
-      content.querySelector('ol').append(item);
-    }
-  }
-  if (!modal.open) modal.showModal();
-  content.querySelector('input')?.focus();
-});
