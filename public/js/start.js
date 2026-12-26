@@ -5,6 +5,7 @@ function render() {
   dispose?.();
   dispose = null;
   const requested = location.hash.slice(1);
+  if (requested === "blank" && route !== "blank") mode = 0;
   route = Object.hasOwn(pages, requested) ? requested : 'home';
   const guest = !state.joined;
   const available = Object.keys(pages).filter(id=>!['home','onboarding','signin'].includes(id));
