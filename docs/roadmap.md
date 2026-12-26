@@ -20,7 +20,7 @@
 
 Use the [atlas](design/OneLine-Design.pdf) screen numbers for comparisons.
 
-- [ ] Start with typography, color variables, shared navigation and Home (01).
+- [x] Start with typography, color variables, shared navigation and Home (01).
 - [ ] Build sign-in, onboarding and dashboard (02–04).
 - [ ] Build both Playground states with sample content (05–06).
 - [ ] Build history, museum and season detail (07–09).

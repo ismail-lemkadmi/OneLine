@@ -3,7 +3,7 @@ A collaborative coding platform where developers from around the world build one
 
 ## Project status
 
-The design and repository layout are ready. The next milestone is a responsive home page. Authentication, publishing and live collaboration are planned.
+The responsive Home page includes a local HTML preview and simulated season activity. Authentication, publishing and live collaboration are planned.
 
 [Browse the design atlas](docs/design/OneLine-Design.pdf) · [Download the offline design kit](docs/design/OneLine-Design-Kit.zip)
 
@@ -29,7 +29,7 @@ With PHP installed, run the following command from the repository root.
 php -S 127.0.0.1:8000 -t public
 ```
 
-Open [the logo](http://127.0.0.1:8000/assets/dark.svg) to check the asset path. The root page arrives in the frontend milestone.
+Open [OneLine](http://127.0.0.1:8000/) and choose **Start coding**. Try `<strong>Hello</strong>` to preview a line locally.
 
 ## Workflow
 
