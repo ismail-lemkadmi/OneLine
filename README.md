@@ -3,7 +3,7 @@ A collaborative coding platform where developers from around the world build one
 
 ## Project status
 
-The responsive Home page includes a local HTML preview and simulated season activity. Authentication, publishing and live collaboration are planned.
+The frontend demo covers all 17 atlas screens plus an activity replay. Sign-in, seasonal activity, daily limits and moderation are simulations. Changes use browser storage. No GitHub credentials, server authentication or shared database are involved.
 
 [Browse the design atlas](docs/design/OneLine-Design.pdf) · [Download the offline design kit](docs/design/OneLine-Design-Kit.zip)
 
@@ -29,7 +29,13 @@ With PHP installed, run the following command from the repository root.
 php -S 127.0.0.1:8000 -t public
 ```
 
-Open [OneLine](http://127.0.0.1:8000/) and choose **Start coding**. Try `<strong>Hello</strong>` to preview a line locally.
+Open [OneLine](http://127.0.0.1:8000/) and choose **Start coding**. Choose HTML and try `<strong>Hello</strong>` to preview a line locally.
+
+Use the menu to explore all screens. Choose Sign in to try onboarding. Open Moderation to review sample reports. The demo is also usable by opening public/index.html directly. Local persistence can vary for file URLs.
+
+## Frontend checks
+
+With Python and Playwright installed, run `python -m playwright install chromium` and then `python tests/frontend.py` from the repository root. The suite uses an isolated browser session. Set CHROMIUM_PATH to select a local Chromium executable.
 
 ## Workflow
 
