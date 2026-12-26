@@ -76,16 +76,16 @@ pages.community.mount=()=>{
 actions.topic=i=>{topic=i;render();};
 actions.vote=i=>{state.vote=i;save();render();toast('Your local vote has been updated.');};
 page('profile','Profile',()=>`
-  <div class="row">${avatar(state.name)}<div>${title(esc(state.name),'@'+esc(state.name.toLowerCase().replaceAll(' ',''))+(state.country?' · '+esc(state.country):''))}</div></div>
+  <div class="row">${avatar(state.name)}<div>${title(esc(state.name),'@'+esc(state.name.toLowerCase().replaceAll(' ',''))+(state.country&&!state.hideCountry?' · '+esc(state.country):''))}</div></div>
   <p>${esc(state.bio)}</p>
   ${stats({Lines:32+state.lines.length,Likes:147,Streak:'7 days'})}
-  <div class="grid spaced"><div class="panel"><h2>Recent work</h2>
-    ${state.lines.map(item=>line(item.name,item.code,item.date,'recent')).join('')}
+  <div class="grid spaced"><div class="panel" ${state.hideWork?"hidden":""}><h2>Recent work</h2>
+    ${state.lines.map(item=>line(item.name,item.code,item.date,'recent:'+state.lines.indexOf(item))).join('')}
     ${line(state.name,'Added a palm tree','1d')}${line('The Blank Page','Styled the welcome button','1w')}${line('The Blank Page','Added a footer','2w')}
     ${link('history','All contributions')}</div>
     <div class="panel stack"><h2>Level 06</h2><progress max="1000" value="${840+state.lines.length*10}" aria-label="Experience"></progress>
     <p>${840+state.lines.length*10} XP · Junior Developer</p>${link('achievements','Achievements')}${link('settings','Edit profile')}${link('notifications','Notifications')}</div></div>`);
-actions.recent=()=>{ historyMode=selected=0; go('history'); };
+actions.recent=i=>{ historyMode=0;selected=i; go('history'); };
 page('achievements','Achievements',()=>`
   ${title('Achievements','3 unlocked · 2 in progress')}
   <div class="grid"><div class="panel">
