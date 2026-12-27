@@ -38,6 +38,9 @@ try {
         $input=json_decode(file_get_contents('php://input',false,null,0,8192),true,8,JSON_THROW_ON_ERROR);
         $db->beginTransaction();
         switch ($input['action'] ?? null) {
+            case 'sync':
+                $features->syncProgress();
+                break;
             case 'like':
                 if (!is_bool($input['liked'] ?? null)) throw new InvalidArgumentException();
                 $features->react(featureId($input['line'] ?? null),$input['liked']);

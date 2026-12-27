@@ -65,7 +65,7 @@ final class SeasonStore
                 throw new DomainException('Unavailable season or member');
             }
             $seq = $this->revision($season,'publish',(int)$this->db->lastInsertId(),null);
-            Progress::unlock($this->db,$member);
+            Progress::unlock($this->db,$member,true);
             return $seq;
         });
     }
@@ -74,7 +74,7 @@ final class SeasonStore
     {
         $this->transaction(function () use ($member,$poll,$choice) {
             $this->query('SELECT id FROM polls WHERE id=? FOR UPDATE',[$poll]);
-            $valid = $this->query('SELECT id FROM polls WHERE id=? AND UTC_TIMESTAMP(6)>=opens_at
+            $valid = $this->query('SELECT id FROM polls WHERE id=? AND EXISTS (SELECT 1 FROM seasons WHERE seasons.id=polls.season_id AND active_slot=1 AND UTC_TIMESTAMP(6)>=starts_at AND UTC_TIMESTAMP(6)<ends_at) AND UTC_TIMESTAMP(6)>=opens_at
                 AND UTC_TIMESTAMP(6)<closes_at AND (SELECT COUNT(*) FROM choices WHERE poll_id=?)>=2',
                 [$poll,$poll])->fetchColumn();
             if (!$valid) {

@@ -112,6 +112,19 @@ final class Features
         return compact('season','threads','polls');
     }
 
+    public function syncProgress(): void
+    {
+        $id=$this->member();
+        $this->query('SELECT id FROM members WHERE id=? FOR UPDATE',[$id]);
+        Progress::unlock($this->db,$id);
+        $this->query("INSERT INTO notifications(recipient_id,kind)
+            SELECT ?,'reminder' FROM seasons WHERE active_slot=1
+            AND starts_at<=UTC_TIMESTAMP(6) AND UTC_TIMESTAMP(6)<ends_at
+            AND NOT EXISTS(SELECT 1 FROM contributions WHERE member_id=? AND utc_day=UTC_DATE())
+            AND NOT EXISTS(SELECT 1 FROM notifications WHERE recipient_id=? AND kind='reminder'
+                AND created_at>=UTC_DATE())",[$id,$id,$id]);
+    }
+
     public function notifications(): array
     {
         return $this->query("SELECT n.id,n.kind,n.created_at,n.read_at,m.display_name AS actor,

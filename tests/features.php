@@ -44,3 +44,17 @@ $fourth=new Features($db,4);
 checkFeature($fourth->profile()['metrics']['streak']===1,'UTC streak');
 checkFeature($fourth->notifications()[0]['kind']==='award','automatic award');
 checkFeature(count($fourth->profile()['badges'])===5,'badge catalogue');
+
+foreach ([1,2] as $n) {
+    $db->beginTransaction();
+    $first->syncProgress();
+    $db->commit();
+}
+checkFeature(count(array_filter($first->notifications(),fn($n)=>$n['kind']==='reminder'))===1,'daily reminder deduplicated');
+for ($days=2;$days<=10;$days++) {
+    $db->prepare("INSERT INTO contributions(member_id,season_id,mode,source,published_at)
+        VALUES(4,1,'HTML','<p>Fixture</p>',UTC_DATE()-INTERVAL ? DAY)")->execute([$days]);
+}
+Progress::unlock($db,4,true);
+checkFeature($fourth->profile()['metrics']['level']===2,'level from visible XP');
+checkFeature($fourth->notifications()[0]['kind']==='level','level notification');

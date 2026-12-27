@@ -52,7 +52,7 @@ const stats = (entries) =>
     .join("") +
   "</dl>";
 const city = () =>
-  `<div class="city"><img src="assets/city.jpg" alt="Pixel City, a seaside town with blue doors, a café and a sunbathing cat"><b class="tag">Yuki</b><b class="tag">${esc(state.name.slice(0, 9))}</b></div>`;
+  `<div class="city"><img src="assets/city.jpg" alt="Pixel City, a seaside town with blue doors, a café and a sunbathing cat">${offline?'<b class="tag">Yuki</b><b class="tag">'+esc(state.name.slice(0,9))+'</b>':""}</div>`;
 const avatar = (name) => `<span class="avatar">${esc(name.slice(0, 2).toUpperCase())}</span>`;
 function line(name, detail, time = "", action = "", mark = name) {
   const tag = action ? "button" : "div";

@@ -80,6 +80,13 @@ async function boot() {
       applySession({configured:false,member:null});
       sessionError = "Account service unavailable. Please reload.";
     }
+    if (account?.setup) {
+      try {
+        await featureRequest("",{action:"sync"});
+      } catch {
+        toast("Could not refresh your rewards. Please try again later.");
+      }
+    }
     if (account?.setup && location.hash === "#dashboard" && restorePending()) {
       history.replaceState(null,"","#playground");
     }

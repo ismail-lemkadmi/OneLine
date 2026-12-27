@@ -26,9 +26,16 @@ final class Progress
     }
 
     // Run within the transaction that changed the member's metrics.
-    public static function unlock(PDO $db, int $id): void
+    public static function unlock(PDO $db, int $id, bool $publication=false): void
     {
         $metrics = self::metrics($db,$id);
+        if ($publication) {
+            if ($metrics['lines']>0 && $metrics['lines']%10===0) {
+                $db->prepare("INSERT INTO notifications(recipient_id,kind) VALUES (?,'level')")->execute([$id]);
+            }
+            $db->prepare("UPDATE notifications SET read_at=UTC_TIMESTAMP(6)
+                WHERE recipient_id=? AND kind='reminder' AND read_at IS NULL")->execute([$id]);
+        }
         $badges = $db->query('SELECT id,metric,target FROM badges')->fetchAll();
         foreach ($badges as $badge) {
             if (($metrics[$badge['metric']] ?? 0) < $badge['target']) continue;
