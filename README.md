@@ -3,6 +3,12 @@ A collaborative coding platform where developers from around the world build one
 
 [Open OneLine](https://oneline-production-c181a17d.up.railway.app) · [Deployment guide](docs/deployment.md)
 
+## Join Pixel City
+
+[Try your first line](https://oneline-production-c181a17d.up.railway.app/#playground) in **Actions** with `add("star", 5, 8)`. Pick an empty spot, preview the change and sign in with GitHub to publish it. You get one line per UTC day.
+
+[Invite a friend](docs/launch/README.md) · [See the shared city](https://oneline-production-c181a17d.up.railway.app/#watch)
+
 ## Project status
 
 The frontend includes a [shared Playground](docs/playground.md) with private previews, a daily editor and a public season canvas. The PHP API serves MySQL season data on Home and Published lines. It supports publication, voting and moderation for existing sessions. [Configure GitHub sign-in](docs/authentication.md) to enable onboarding, account sessions and authenticated publication. Home, Playground, Shared site and Published lines support [real-time updates](docs/realtime.md). The [community and profile features](docs/features.md) use MySQL for progress, settings, archived sites, posts, notifications and rankings. Offline practice is separate.

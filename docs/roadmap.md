@@ -7,14 +7,15 @@
 - [x] 05. Model users, seasons, contributions and revisions.
 - [x] 06. Connect the PHP season API to MySQL and show published lines on the homepage.
 - [x] 07. Implement [GitHub sign-in and account sessions](authentication.md).
-  - [ ] Configure OAuth credentials on the target server and verify a live GitHub login.
+  - [x] Configure OAuth credentials on the target server and verify a live GitHub login.
 - [x] 08. Build the [shared Playground](playground.md) with private previews and one published line per user per UTC day.
 - [x] 09. Stream [real-time updates](realtime.md) with automatic recovery and polling fallback.
 - [x] 10. Connect [profiles, history, museum, leaderboard, community, achievements, notifications and settings](features.md).
 - [x] 11. Connect [staff administration and moderation](admin.md) with audit history.
 - [x] 12. Review isolation, permissions, accessibility and [end-to-end behavior](security.md).
 - [x] 13. Deploy and verify the [live release](https://oneline-production-c181a17d.up.railway.app) with GitHub sign-in and MySQL.
-- [ ] 14. Invite the first contributors.
+- [x] 14. Publish a [public invitation and launch kit](launch/README.md) for the first contributors.
+  - [ ] Share with a chosen community and measure participation after one week.
 - [ ] 15. Prioritize improvements from feedback.
 
 ## Frontend tasks
