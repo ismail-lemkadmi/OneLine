@@ -49,6 +49,7 @@ if (!offline) {
           <h2>Version ${current.seq}</h2><div class="world historyPreview"></div>
           <p>${esc(current.author)} · ${esc(current.mode)} · ${current.utc_day}</p>
           ${current.mine ? "" : account ? btn("reaction", current.liked ? "Unlike" : "Like ♥") : link("signin", "Sign in to like")}
+          ${account && !current.mine ? btn("flagLine:" + current.id, "Report line") : ""}
           ${btn("inspectLine", "Inspect in playground")}</div></div>`
           : "<p>No visible lines for this selection.</p>");
       if ($("#seasonSelect")) $("#seasonSelect").onchange = (e) => openHistory(Number(e.target.value));
