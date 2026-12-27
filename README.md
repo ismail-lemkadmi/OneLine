@@ -3,7 +3,9 @@ A collaborative coding platform where developers from around the world build one
 
 ## Project status
 
-The frontend demo covers all 17 atlas screens plus an activity replay. Sign-in, seasonal activity, daily limits and moderation are simulations. Changes use browser storage. No GitHub credentials, server authentication or shared database are involved.
+The frontend covers all 17 atlas screens and an activity replay. The PHP API serves MySQL season data on Home and Published lines. It supports publication, voting and moderation for existing sessions. GitHub login and session issuance are pending. Browser practice actions remain local.
+
+[Set up MySQL and PHP, load demo data and run the tests](database/README.md)
 
 [Browse the design atlas](docs/design/OneLine-Design.pdf) · [Download the offline design kit](docs/design/OneLine-Design-Kit.zip)
 
@@ -23,7 +25,7 @@ Extract the kit and open `OneLine/index.html` to compare desktop and mobile scre
 
 ## Local preview
 
-With PHP installed, run the following command from the repository root.
+After database setup, run the following command from the repository root.
 
 ```sh
 php -S 127.0.0.1:8000 -t public

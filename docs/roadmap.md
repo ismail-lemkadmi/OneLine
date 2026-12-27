@@ -4,8 +4,8 @@
 - [x] 02. Design desktop and mobile screens and the brand kit.
 - [x] 03. Organize the GitHub repository.
 - [x] 04. Build the responsive frontend.
-- [ ] 05. Model users, seasons, contributions and revisions.
-- [ ] 06. Connect PHP routes and database operations.
+- [x] 05. Model users, seasons, contributions and revisions.
+- [x] 06. Connect the PHP season API to MySQL and show published lines on the homepage.
 - [ ] 07. Add authentication and account sessions.
 - [ ] 08. Build private previews and enforce one published line per user per UTC day.
 - [ ] 09. Stream accepted updates to connected browsers.
@@ -32,7 +32,7 @@ Check keyboard navigation, visible focus, asset loading and horizontal overflow 
 ## Database tasks
 
 - [x] Define the [conceptual data model (MCD)](database/mcd.md) and business rules.
-- [ ] Translate the model into relations and keys (MLD).
-- [ ] Choose MySQL column types, constraints and indexes.
-- [ ] Create migrations and development seeds.
-- [ ] Test relationships, daily limits, concurrent writes and moderation replay.
+- [x] Translate the model into [relations and keys (MLD)](database/mld.md).
+- [x] Choose [MySQL column types, constraints and indexes](../database/migrations/001_core.sql).
+- [x] Create migrations and [development seeds](../database/seeds/development.sql).
+- [x] Test relationships, daily limits, concurrent writes and moderation replay.
