@@ -12,7 +12,7 @@
 - [x] 09. Stream [real-time updates](realtime.md) with automatic recovery and polling fallback.
 - [x] 10. Connect [profiles, history, museum, leaderboard, community, achievements, notifications and settings](features.md).
 - [x] 11. Connect [staff administration and moderation](admin.md) with audit history.
-- [ ] 12. Review isolation, permissions, accessibility and end-to-end behavior.
+- [x] 12. Review isolation, permissions, accessibility and [end-to-end behavior](security.md).
 - [ ] 13. Deploy and verify the release.
 - [ ] 14. Invite the first contributors.
 - [ ] 15. Prioritize improvements from feedback.

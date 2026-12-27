@@ -13,6 +13,8 @@ Extract the kit and open `OneLine/index.html` to compare desktop and mobile scre
 
 [Admin setup and access](docs/admin.md)
 
+[Security checks and database upgrade](docs/security.md)
+
 ## Repository guide
 
 | Path | Purpose |
