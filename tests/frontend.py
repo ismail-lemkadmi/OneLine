@@ -1,4 +1,4 @@
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 import os
 pw=sync_playwright().start()
@@ -14,7 +14,7 @@ def check():
  assert not err,err
 def goto(id):
  p.evaluate('(id)=>location.hash=id',id)
- p.wait_for_function('(id)=>route===id',arg=id)
+ expect(p).to_have_title("OneLine — "+p.evaluate("(id)=>pages[id].label",id))
  check()
 def click(sel):
  p.click(sel)
@@ -55,23 +55,23 @@ assert p.is_disabled('[data-act=publish]')
 p.fill('#code','<h1>Test</h1>')
 assert p.inner_text('#sample')=='Test'
 act('publish')
-p.wait_for_function('route==="playground"')
+expect(p).to_have_title("OneLine — "+p.evaluate("pages.playground.label"))
 act('mode:1')
 p.fill('#code','font-size: 45px;')
 assert p.eval_on_selector('#sample','e=>e.style.fontSize')=='45px'
 act('mode:2')
 act('size')
 act('publish')
-p.wait_for_function('route==="history"')
+expect(p).to_have_title("OneLine — "+p.evaluate("pages.history.label"))
 assert 'Published locally' in p.inner_text('main')
 act('filter:3')
 act('inspect')
-p.wait_for_function('route==="playground"')
+expect(p).to_have_title("OneLine — "+p.evaluate("pages.playground.label"))
 assert p.is_disabled('[data-act=publish]')
 goto('docs')
 act('guide:1')
 act('try')
-p.wait_for_function('route==="playground"')
+expect(p).to_have_title("OneLine — "+p.evaluate("pages.playground.label"))
 check()
 print('studio passed')
 goto('community')

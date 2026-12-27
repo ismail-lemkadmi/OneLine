@@ -7,6 +7,7 @@ done
 for source in public/js/*.js; do node --check "$source"; done
 echo "PASS PHP and JavaScript syntax"
 python tests/frontend.py
+python tests/invite.py
 runner=(php tests/isolated.php)
 if [[ -n "${TEST_DB_RUNNER:-}" ]]; then runner=("$TEST_DB_RUNNER"); fi
 for suite in database features admin; do
