@@ -34,4 +34,4 @@ DB_NAME=oneline_features_test php tests/features.php
 DB_NAME=oneline_features_browser_test python tests/features.py
 ```
 
-These pages fetch fresh state on navigation and after their own writes. Automatic updates remain scoped to [the live views](realtime.md). Moderation UI integration belongs to milestone 11.
+These pages fetch fresh state on navigation and after their own writes. Automatic updates remain scoped to [the live views](realtime.md). Members can report lines from History for [staff review](admin.md).

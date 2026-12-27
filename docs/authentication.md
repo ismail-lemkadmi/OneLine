@@ -30,7 +30,7 @@ The [GitHub authorization flow](https://docs.github.com/en/apps/oauth-apps/build
 
 New accounts receive the member role and default preferences. Each successful login rotates the browser session. The cookie is HttpOnly, SameSite Lax and Secure on HTTPS. The database holds the session digest. Sessions expire after seven days and sign-out revokes the current session. Disabling a member denies access. Browser writes require a matching Origin and X-OneLine header. The bearer API remains available for existing clients.
 
-The public demo runs separately when index.html opens as a file. Demo identities have no server access. On HTTP, personal screens require a session. Moderator and admin roles can open the moderation preview. The PHP API checks reviewer privileges independently. Community posts and votes use the session. The moderation UI remains a preview.
+The public demo runs separately when index.html opens as a file. Demo identities have no server access. On HTTP, personal screens require a session. Moderators and admins can open the [admin panel](admin.md). The PHP API checks reviewer privileges independently. Community posts and votes use the session.
 
 ## Verification
 

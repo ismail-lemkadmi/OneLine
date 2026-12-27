@@ -11,6 +11,8 @@ The frontend includes a [shared Playground](docs/playground.md) with private pre
 
 Extract the kit and open `OneLine/index.html` to compare desktop and mobile screens. The mockups use sample data.
 
+[Admin setup and access](docs/admin.md)
+
 ## Repository guide
 
 | Path | Purpose |

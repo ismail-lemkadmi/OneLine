@@ -44,7 +44,7 @@ POST /api.php accepts JSON with a Bearer session token or a session cookie plus 
 | vote | poll, choice | 200 with saved flag. Choice is the position in that poll |
 | moderate | report, decision, reason | 200 for hide, dismiss or undo. Requires moderator or admin |
 
-Invalid sessions return 401. Unauthorized moderation returns 403. Invalid JSON returns 400. Business rule violations return 422. Authenticated publication writes to MySQL. Votes are stored in MySQL. The moderation screen remains a preview.
+Invalid sessions return 401. Unauthorized moderation returns 403. Invalid JSON returns 400. Business rule violations return 422. Authenticated publication writes to MySQL. Votes are stored in MySQL. See the [admin panel guide](../docs/admin.md) for staff setup.
 
 ## Repeatable checks
 
