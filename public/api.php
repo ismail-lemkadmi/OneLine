@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__.'/../app/database.php';
+require_once __DIR__.'/../app/auth.php';
 require_once __DIR__.'/../app/models/SeasonStore.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -36,14 +36,18 @@ try {
 
     // Browser demo identities never grant write access.
     $header = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-    if (!preg_match('/^Bearer ([a-f0-9]{64})$/D', $header, $token)) {
+    if (preg_match('/^Bearer ([a-f0-9]{64})$/D', $header, $match)) {
+        $token = $match[1];
+    } elseif ($header === '' && getenv('APP_URL') && browserToken() !== '') {
+        verifyBrowserWrite();
+        $token = browserToken();
+    } else {
         respond(401, ['error'=>'Session required']);
     }
-    $auth = $db->prepare('SELECT s.member_id FROM sessions s JOIN members m ON m.id=s.member_id
-        WHERE s.token_digest=? AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP(6) AND m.enabled=1');
-    $auth->execute([hash('sha256',$token[1],true)]);
-    $member = (int)$auth->fetchColumn();
-    if (!$member) respond(401, ['error'=>'Invalid session']);
+    $account = currentMember($db,$token);
+    if (!$account) respond(401,['error'=>'Invalid session']);
+    if (!$account['setup']) respond(403,['error'=>'Complete onboarding']);
+    $member = (int)$account['id'];
 
     $input = json_decode(file_get_contents('php://input',false,null,0,8193),true,8,JSON_THROW_ON_ERROR);
     if (!is_array($input)) throw new InvalidArgumentException();
