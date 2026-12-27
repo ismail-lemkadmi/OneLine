@@ -43,8 +43,9 @@ function currentMember(PDO $db, string $token): ?array
     if ($token === '') return null;
     $q = $db->prepare('SELECT m.id,m.display_name AS name,m.country,m.bio,m.experience,m.role,
         m.onboarded_at IS NOT NULL AS setup,
+        p.theme,p.font_size,p.hide_country,p.hide_work,p.mute_likes,p.mute_mentions,
         (SELECT MAX(utc_day) FROM contributions WHERE member_id=m.id) AS lastDay
-        FROM sessions s JOIN members m ON m.id=s.member_id
+        FROM sessions s JOIN members m ON m.id=s.member_id JOIN preferences p ON p.member_id=m.id
         WHERE s.token_digest=? AND s.revoked_at IS NULL AND s.expires_at>UTC_TIMESTAMP(6) AND m.enabled=1');
     $q->execute([hash('sha256',$token,true)]);
     return $q->fetch() ?: null;
