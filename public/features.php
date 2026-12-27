@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/../app/http.php';
 require_once __DIR__.'/../app/auth.php';
 require_once __DIR__.'/../app/models/Features.php';
 
-ini_set('display_errors','0');
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -35,7 +35,8 @@ try {
     } elseif ($_SERVER['REQUEST_METHOD']==='POST') {
         $id=$features->member();
         verifyBrowserWrite();
-        $input=json_decode(file_get_contents('php://input',false,null,0,8192),true,8,JSON_THROW_ON_ERROR);
+        countWrite($db, $id);
+        $input=readJsonObject();
         $db->beginTransaction();
         switch ($input['action'] ?? null) {
             case 'sync':

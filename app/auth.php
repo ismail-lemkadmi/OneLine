@@ -14,7 +14,7 @@ function appOrigin(): string
 
 function cookieOptions(): array
 {
-    return ['path'=>'/', 'secure'=>str_starts_with(appOrigin(),'https:'),
+    return ['path'=>'/', 'secure'=>str_starts_with(strtolower(appOrigin()),'https:'),
         'httponly'=>true, 'samesite'=>'Lax'];
 }
 

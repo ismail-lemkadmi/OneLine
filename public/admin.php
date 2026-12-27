@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/../app/http.php';
 require_once __DIR__.'/../app/auth.php';
 require_once __DIR__.'/../app/models/Administration.php';
-ini_set('display_errors','0');
 header('Cache-Control: no-store');
 header('Content-Type: application/json; charset=utf-8');
 
@@ -23,7 +23,8 @@ try {
         $result=$admin->browse($_GET['view'] ?? 'overview',trim($search),$page);
     } elseif ($_SERVER['REQUEST_METHOD']==='POST') {
         verifyBrowserWrite();
-        $input=json_decode(file_get_contents('php://input',false,null,0,8192),true,8,JSON_THROW_ON_ERROR);
+        countWrite($db, (int)$member['id']);
+        $input=readJsonObject();
         $event=$input['action'] ?? '';
         $id=$input['id'] ?? 0;
         $reason=trim($input['reason'] ?? '');

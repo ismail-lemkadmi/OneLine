@@ -7,7 +7,7 @@ function installSchema(PDO $db, bool $seed): void
     if ($db->query('SHOW TABLES')->fetchAll()) {
         throw new RuntimeException('Use an empty database. No existing tables were changed.');
     }
-    $scripts = [__DIR__.'/migrations/001_core.sql', __DIR__.'/migrations/002_badges.sql', __DIR__.'/migrations/003_admin.sql'];
+    $scripts = [__DIR__.'/migrations/001_core.sql', __DIR__.'/migrations/002_badges.sql', __DIR__.'/migrations/003_admin.sql', __DIR__.'/migrations/004_write_limits.sql'];
     if ($seed) {
         $scripts[] = __DIR__.'/seeds/development.sql';
     }

@@ -8,6 +8,7 @@ async function featureRequest(view, data = null, endpoint = "features.php") {
       body: JSON.stringify(data),
     });
   const res = await fetch(endpoint + (view ? "?view=" + view : ""), options);
+  if (res.status === 429) throw new Error("Too many requests. Try again in a minute.");
   if (res.status === 401) {
     location.replace("/#signin");
     location.reload();

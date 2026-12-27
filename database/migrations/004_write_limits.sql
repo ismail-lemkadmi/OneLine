@@ -1,0 +1,6 @@
+CREATE TABLE write_limits (
+    member_id BIGINT UNSIGNED PRIMARY KEY,
+    minute_id BIGINT UNSIGNED NOT NULL,
+    requests SMALLINT UNSIGNED NOT NULL,
+    FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

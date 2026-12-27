@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-ini_set('display_errors','0');
+require_once __DIR__.'/../app/http.php';
 require_once __DIR__.'/../app/auth.php';
 require_once __DIR__.'/../app/github.php';
 header('Content-Type: application/json');
@@ -12,7 +12,7 @@ try {
     if ($_SERVER['REQUEST_METHOD']==='POST') {
         verifyBrowserWrite();
         $db = database();
-        $data = json_decode(file_get_contents('php://input',false,null,0,4096),true,8,JSON_THROW_ON_ERROR);
+        $data = readJsonObject(4096);
         if (($data['action'] ?? null)==='logout') {
             revokeToken($db,$token);
             setcookie(cookieName(),'',cookieOptions()+['expires'=>1]);
@@ -23,6 +23,7 @@ try {
                 http_response_code(401);
                 exit('{"error":"Sign in again"}');
             }
+            countWrite($db, (int)$member['id']);
             saveProfile($db,(int)$member['id'],$data);
         } else throw new InvalidArgumentException();
     } elseif ($_SERVER['REQUEST_METHOD']!=='GET') {

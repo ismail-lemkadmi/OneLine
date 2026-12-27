@@ -1,10 +1,9 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/../app/http.php';
 
 require_once __DIR__.'/../app/database.php';
-ini_set('display_errors','0');
 header('Cache-Control: no-store, no-transform');
-header('X-Content-Type-Options: nosniff');
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     header('Allow: GET');
     http_response_code(405);
