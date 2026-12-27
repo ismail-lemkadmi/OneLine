@@ -3,7 +3,7 @@ A collaborative coding platform where developers from around the world build one
 
 ## Project status
 
-The frontend covers all 17 atlas screens and an activity replay. The PHP API serves MySQL season data on Home and Published lines. It supports publication, voting and moderation for existing sessions. GitHub login and session issuance are pending. Browser practice actions remain local.
+The frontend covers all 17 atlas screens and an activity replay. The PHP API serves MySQL season data on Home and Published lines. It supports publication, voting and moderation for existing sessions. [Configure GitHub sign-in](docs/authentication.md) to enable onboarding, account sessions and authenticated publication. Offline practice is separate.
 
 [Set up MySQL and PHP, load demo data and run the tests](database/README.md)
 

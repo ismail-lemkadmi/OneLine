@@ -36,7 +36,7 @@ Omit `--seed` for an empty schema. The installer refuses a database that already
 
 GET /api.php returns the active season, stats and up to 20 recent visible lines. With no current season the response contains a null season. An unavailable database returns HTTP 503. The homepage then labels the fallback totals as samples.
 
-POST /api.php accepts JSON and requires an Authorization header with a Bearer session token. The server looks up the digest in sessions and checks expiry, revocation and member status. Client-supplied member IDs never select the author. The integration test provisions its own temporary sessions. GitHub sign-in and session issuance are pending.
+POST /api.php accepts JSON with a Bearer session token or a session cookie plus matching Origin and X-OneLine headers. The server looks up the digest in sessions and checks expiry, revocation and member status. Client-supplied member IDs never select the author. The integration test provisions its own temporary sessions. See [GitHub sign-in](../docs/authentication.md) for session setup.
 
 | Action | Required payload fields | Result |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ POST /api.php accepts JSON and requires an Authorization header with a Bearer se
 | vote | poll, choice | 200 with saved flag. Choice is the position in that poll |
 | moderate | report, decision, reason | 200 for hide, dismiss or undo. Requires moderator or admin |
 
-Invalid sessions return 401. Unauthorized moderation returns 403. Invalid JSON returns 400. Business rule violations return 422. The practice editor, votes and moderation controls remain local until authentication is connected.
+Invalid sessions return 401. Unauthorized moderation returns 403. Invalid JSON returns 400. Business rule violations return 422. Authenticated publication writes to MySQL. The votes and moderation controls still use sample data.
 
 ## Repeatable checks
 
