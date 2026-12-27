@@ -20,7 +20,7 @@ php database/install.php --seed
 php -S 127.0.0.1:8000 -t public
 ```
 
-Open [OneLine](http://127.0.0.1:8000/). The seeded home shows Pixel City with three authors, two countries and three lines. **View published lines** opens the latest 20 visible contributions. Use **Refresh** to reload the list. Opening index.html without a server keeps the standalone demo.
+Open [OneLine](http://127.0.0.1:8000/). The seeded home shows Pixel City with three authors, two countries and three lines. **View published lines** opens the latest 20 visible contributions. The list [updates automatically](../docs/realtime.md) and also supports manual refresh. Opening index.html without a server keeps the standalone demo.
 
 Omit `--seed` for an empty schema. The installer refuses a database that already contains tables. MySQL DDL can commit one statement at a time. If installation fails, inspect the error and retry in a fresh empty database. Demo fixtures are intended only for local development. They contain no active sessions.
 

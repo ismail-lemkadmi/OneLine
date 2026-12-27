@@ -9,7 +9,7 @@
 - [x] 07. Implement [GitHub sign-in and account sessions](authentication.md).
   - [ ] Configure OAuth credentials on the target server and verify a live GitHub login.
 - [x] 08. Build the [shared Playground](playground.md) with private previews and one published line per user per UTC day.
-- [ ] 09. Stream accepted updates to connected browsers.
+- [x] 09. Stream [real-time updates](realtime.md) with automatic recovery and polling fallback.
 - [ ] 10. Connect profiles, history, museum, leaderboard and community.
 - [ ] 11. Add admin moderation and audit history.
 - [ ] 12. Review isolation, permissions, accessibility and end-to-end behavior.

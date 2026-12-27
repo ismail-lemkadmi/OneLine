@@ -22,7 +22,7 @@ The editor attaches a private layer locally. Signing in from the editor keeps a 
 
 The browser submits the season ID and the revision it previewed as base. The server checks the revision under the season lock. A stale request returns 409 with stale set to true. The editor reloads the shared scene and retains the typed line for another review. A daily duplicate returns 409 without the stale flag. The allowance resets at midnight UTC. The database enforces the limit across modes and seasons.
 
-Open [Shared site](http://127.0.0.1:8000/#watch) and select Refresh to pull new contributions. Automatic streaming is scheduled for the real-time milestone.
+Open [Shared site](http://127.0.0.1:8000/#watch) to follow [automatic updates](realtime.md). Refresh remains available for manual checks.
 
 ## Check the flow
 

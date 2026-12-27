@@ -3,7 +3,7 @@ A collaborative coding platform where developers from around the world build one
 
 ## Project status
 
-The frontend includes a [shared Playground](docs/playground.md) with private previews, a daily editor and a public season canvas. The PHP API serves MySQL season data on Home and Published lines. It supports publication, voting and moderation for existing sessions. [Configure GitHub sign-in](docs/authentication.md) to enable onboarding, account sessions and authenticated publication. Offline practice is separate.
+The frontend includes a [shared Playground](docs/playground.md) with private previews, a daily editor and a public season canvas. The PHP API serves MySQL season data on Home and Published lines. It supports publication, voting and moderation for existing sessions. [Configure GitHub sign-in](docs/authentication.md) to enable onboarding, account sessions and authenticated publication. Home, Playground, Shared site and Published lines support [real-time updates](docs/realtime.md). Offline practice is separate.
 
 [Set up MySQL and PHP, load demo data and run the tests](database/README.md)
 
