@@ -27,7 +27,7 @@ function render() {
     <div id="drawer" class="panel">${available.map(menuLink).join("")}${guest ? "" : btn("logout", "Sign out")}</div></div>`;
   main.className = route === "home" ? "wrap home" : "wrap";
   main.innerHTML = pages[route].view();
-  $("footer").innerHTML = (offline ? "Demo · Local changes " : "Preview · Community and progress use sample data ") + (pages.docs ? menuLink("docs") : "");
+  $("footer").innerHTML = (offline ? "Demo · Local changes " : "OneLine · All times UTC ") + (pages.docs ? menuLink("docs") : "");
   const page = pages[route];
   page.mount?.();
   if (!offline && page.live) {

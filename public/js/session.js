@@ -33,6 +33,9 @@ function applySession(data) {
   account = data.member;
   state = structuredClone(defaults);
   Object.assign(state, {
+    light:account?.theme==="light",font:account?.font_size||14,
+    hideCountry:!!account?.hide_country,hideWork:!!account?.hide_work,
+    muteLikes:!!account?.mute_likes,muteMentions:!!account?.mute_mentions,
     joined: !!account,
     setup: !!account?.setup,
     name: account?.name || "Guest",

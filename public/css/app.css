@@ -478,3 +478,13 @@ progress {
   .liveStatus { font-size: 10px; gap: 3px }
   .liveStatus + .login { margin-left: 2px }
 }
+.world.historyPreview { height: clamp(230px, 28vw, 365px) }
+.historyList { position: relative; max-height: 640px; overflow: auto }
+.historyList code { margin: 12px 0 }
+#remote .line[aria-pressed="true"] { color: var(--lime) }
+#scrub { padding-inline: 0; accent-color: #91bd00 }
+#remote .tabs button { overflow-wrap: anywhere; max-width: 100% }
+@media(max-width:760px){
+  .historyList { max-height: 300px }
+  #remote .line small { max-width: 85px }
+}

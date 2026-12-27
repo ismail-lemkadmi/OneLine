@@ -59,7 +59,7 @@ page("settings", "Settings", () => {
     "<h2>Privacy</h2>" +
       toggle("hideCountry", "Hide country on my profile") +
       toggle("hideWork", "Hide recent work on my profile"),
-    "<h2>Notifications</h2><p>Preferences for this demo inbox.</p>" +
+    "<h2>Notifications</h2><p>Choose which new alerts you receive.</p>" +
       toggle("muteLikes", "Mute likes") +
       toggle("muteMentions", "Mute mentions"),
   ];
@@ -73,8 +73,16 @@ actions.settings = (i) => {
   settings = i;
   render();
 };
+let preferenceQueue = Promise.resolve();
+function persistPreferences() {
+  const {light,font,hideCountry,hideWork,muteLikes,muteMentions}=state;
+  const payload={action:"preferences",light,font,hideCountry,hideWork,muteLikes,muteMentions};
+  preferenceQueue=preferenceQueue.then(()=>writeFeature(payload));
+  return preferenceQueue;
+}
 actions.light = (i) => {
   state.light = !!i;
+  if(!offline) persistPreferences();
   save();
   document.body.classList.toggle("light", state.light);
   $(".bar img").src = state.light ? "assets/light.svg" : "assets/dark.svg";
@@ -87,6 +95,7 @@ pages.settings.mount = () => {
   if ($("#size"))
     $("#size").onchange = (e) => {
       state.font = Number(e.target.value);
+      if(!offline) persistPreferences();
       save();
       document.body.style.setProperty("--size", state.font + "px");
     };
@@ -101,8 +110,9 @@ pages.settings.mount = () => {
     }
     if (settings === 0) updateProfile(e.target);
     for (const box of e.target.querySelectorAll("[type=checkbox]")) state[box.name] = box.checked;
+    if(!offline && !(await persistPreferences())) return;
     save();
     render();
-    toast(offline ? "Settings saved locally." : "Preview settings applied for this page.");
+    toast(offline ? "Settings saved locally." : "Settings saved.");
   };
 };
