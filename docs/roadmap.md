@@ -13,7 +13,7 @@
 - [x] 10. Connect [profiles, history, museum, leaderboard, community, achievements, notifications and settings](features.md).
 - [x] 11. Connect [staff administration and moderation](admin.md) with audit history.
 - [x] 12. Review isolation, permissions, accessibility and [end-to-end behavior](security.md).
-- [ ] 13. Deploy and verify the release.
+- [x] 13. Deploy and verify the [live release](https://oneline-production-c181a17d.up.railway.app) with GitHub sign-in and MySQL.
 - [ ] 14. Invite the first contributors.
 - [ ] 15. Prioritize improvements from feedback.
 
