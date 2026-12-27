@@ -19,16 +19,25 @@ page("watch", "Shared site", () => `
   <div class="world publishedWorld" id="publicSite"></div>
   <div class="row spaced">${link("playground","Add a line ↗","primary")}
     ${link(offline?"history":"published","See contributions")}</div>`);
-pages.watch.mount = actions.refreshSite = async () => {
+pages.watch.mount = () => { if (offline) pages.watch.live(); };
+actions.refreshSite = () => offline ? pages.watch.live() : refreshLive();
+pages.watch.live = async () => {
   const site = $("#publicSite");
   try {
     const data = await readCanvas();
     if (!site.isConnected) return;
-    if (!data.season) throw new Error("No season is open.");
+    if (!data.season) {
+      site.replaceChildren();
+      site.classList.remove("town");
+      $("#sharedTitle").textContent = "Shared site";
+      $("#sharedStatus").textContent = "No season is open.";
+      return;
+    }
     $("#sharedTitle").textContent = data.season.title;
     $("#sharedStatus").textContent = "Version "+data.revision+" · "+data.lines.length+" visible lines";
     drawCanvas(site,data);
   } catch (error) {
     if (site.isConnected) $("#sharedStatus").textContent = error.message;
+    return false;
   }
 };

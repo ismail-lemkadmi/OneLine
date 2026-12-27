@@ -28,7 +28,13 @@ function render() {
   main.className = route === "home" ? "wrap home" : "wrap";
   main.innerHTML = pages[route].view();
   $("footer").innerHTML = (offline ? "Demo · Local changes " : "Preview · Community and progress use sample data ") + (pages.docs ? menuLink("docs") : "");
-  pages[route].mount?.();
+  const page = pages[route];
+  page.mount?.();
+  if (!offline && page.live) {
+    const clean = dispose;
+    const stop = connectLive(page.live);
+    dispose = () => { stop(); clean?.(); };
+  }
   if (activeAction) {
     const replacement = [...main.querySelectorAll("[data-act]")].find(
       (el) => el.dataset.act === activeAction,

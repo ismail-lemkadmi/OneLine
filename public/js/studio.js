@@ -60,7 +60,7 @@ function updateQuota() {
     (offline?"Local demo":"Public line")+" · Reset in "+left+" (00:00 UTC)";
   $("#remaining").textContent = blank?"Practice":spent?"0 left":"1 left";
   button.textContent = blank?"Try in season ↗":!offline&&!account?"Sign in to publish":
-    spent?"Published today":publishing?"Publishing…":"Publish my line ↗";
+    spent?"Published today":reviewRequired&&account?"Review changes":publishing?"Publishing…":"Publish my line ↗";
   button.disabled = !snapshot || spent || publishing || !viewingDraft || $("#code").getAttribute("aria-invalid")==="true";
 }
 function preview() {
@@ -77,19 +77,35 @@ function preview() {
   updateQuota();
   return !!edit;
 }
-let loadId = 0;
+let loadId = 0, reviewRequired = false, edited = false;
 async function loadScene(message = "") {
   const stage = $("#stage");
   const ticket = ++loadId;
   const blank = route === "blank";
-  snapshot = overlay = null;
-  $("#sceneStatus").textContent = blank?"":"Loading the current season…";
+  const previous = snapshot;
+  if (!previous) $("#sceneStatus").textContent = blank?"":"Loading the current season…";
   preview();
   try {
     const data = blank ? emptyCanvas : await readCanvas();
     if (!stage.isConnected || ticket !== loadId) return;
     const {season,lines,revision} = data;
-    if (!season) throw new Error("No season is open. You can still practice on a blank page.");
+    if (!season) {
+      snapshot = overlay = null;
+      stage.replaceChildren();
+      stage.classList.remove("town");
+      $("#sceneName").textContent = "Playground";
+      $("#version").textContent = "";
+      $("#contributors").replaceChildren();
+      $("#sceneStatus").textContent = "No season is open. You can still practice on a blank page.";
+      updateQuota();
+      return;
+    }
+    if (!blank && account && !publishing) void checkSession();
+    if (previous && (previous.season.id !== season.id || previous.revision !== revision) &&
+        edited && !message && !used()) {
+      reviewRequired = true;
+    }
+    if (message) reviewRequired = false;
     if (season.clock) serverOffset = Number(season.clock)*1000-Date.now();
     if (!blank) {
       $("#sceneName").textContent = season.title;
@@ -100,12 +116,15 @@ async function loadScene(message = "") {
     }
     snapshot = data;
     overlay = drawCanvas(stage,data);
-    $("#sceneStatus").textContent = message;
+    $("#sceneStatus").textContent = message || (reviewRequired ?
+      "The site changed. Review the new preview before publishing." : "");
     preview();
   } catch (error) {
     if (stage.isConnected && ticket===loadId) {
-      stage.replaceChildren();
       $("#sceneStatus").textContent = error.message;
+      snapshot = null;
+      updateQuota();
+      return false;
     }
   }
 }
@@ -113,6 +132,9 @@ for (const id of ["blank","playground"]) {
   page(id,id==="blank"?"First contribution":"Playground",()=>sandbox(id==="blank"));
   pages[id].mount = () => {
     viewingDraft = true;
+    snapshot = overlay = null;
+    reviewRequired = false;
+    edited = drafts[mode] !== samples[mode];
     if (mode===2) {
       const stage = $("#stage");
       stage.classList.add("placeable");
@@ -127,13 +149,21 @@ for (const id of ["blank","playground"]) {
         $("#code").oninput();
       };
     }
-    $("#code").oninput = () => { viewingDraft=true; preview(); };
-    loadScene();
+    $("#code").oninput = () => {
+      viewingDraft=true;
+      edited=true;
+      if (reviewRequired) $("#sceneStatus").textContent = "";
+      reviewRequired=false;
+      preview();
+    };
+    if (offline || id==="blank") loadScene();
+    else preview();
     const timer = setInterval(updateQuota,1000);
     dispose = () => clearInterval(timer);
   };
 }
-actions.reloadScene = () => loadScene();
+pages.playground.live = () => loadScene();
+actions.reloadScene = () => offline ? loadScene() : refreshLive();
 actions.compareLine = () => { viewingDraft=!viewingDraft; preview(); };
 actions.exampleLine = () => setLine(samples[mode]);
 actions.clearLine = () => setLine("");
@@ -160,6 +190,11 @@ actions.publish = () => {
     if (!account) {
       try { sessionStorage.setItem("ol.pending",JSON.stringify({mode,source:drafts[mode]})); } catch {}
       return go("signin");
+    }
+    if (reviewRequired) {
+      reviewRequired = false;
+      $("#sceneStatus").textContent = "The site changed. Review the refreshed preview and publish again.";
+      return;
     }
     return publishToServer(modes[mode],drafts[mode],snapshot);
   }

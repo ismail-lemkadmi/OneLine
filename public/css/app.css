@@ -454,3 +454,27 @@ progress {
   .world .notes {font-size:16px;padding:8px}
 }
 #stage.placeable { cursor: crosshair }
+.liveStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 12px Mono, monospace;
+  color: var(--muted);
+  margin-left: auto;
+}
+.liveStatus::before {
+  content: "";
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: #e19640;
+}
+.liveStatus.connected::before { background: var(--lime) }
+.liveStatus + .login { margin-left: 8px }
+@media (max-width: 1020px) {
+  .bar:has(.liveStatus) nav { display: none }
+}
+@media (max-width: 380px) {
+  .liveStatus { font-size: 10px; gap: 3px }
+  .liveStatus + .login { margin-left: 2px }
+}

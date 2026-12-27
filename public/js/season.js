@@ -1,7 +1,7 @@
 // Public, server-backed data stays separate from the browser's practice account.
 let serverSeason;
 async function fetchSeason() {
-  const response = await fetch("api.php", { cache: "no-store" });
+  const response = await fetch("api.php", { cache: "no-store", signal: AbortSignal.timeout(12000) });
   if (!response.ok || !response.headers.get("Content-Type")?.includes("application/json")) {
     throw new Error("Season unavailable");
   }
@@ -26,20 +26,27 @@ if (location.protocol === "http:" || location.protocol === "https:") {
     <div class="row between"><h1>Published lines</h1>${btn("refresh", "Refresh")}</div>
     <p>Shared data from the server. Private previews stay in your browser.</p>
     <section id="published" aria-live="polite">Loading…</section>`);
-  pages.published.mount = actions.refresh = async () => {
+  actions.refresh = () => refreshLive();
+  pages.published.live = async () => {
     const output = $("#published");
     try {
-      serverSeason = await fetchSeason();
+      const data = await fetchSeason();
+      if (!output.isConnected) return;
+      serverSeason = data;
       output.innerHTML = seasonMarkup(serverSeason);
     } catch {
-      output.textContent = "Unable to load the shared season. Try refreshing.";
+      output.textContent = "Unable to load the shared season. Retrying…";
+      return false;
     }
   };
-  pages.home.mount = async () => {
+  pages.home.live = async () => {
     const output = $("#summary");
     try {
-      serverSeason = await fetchSeason();
+      const data = await fetchSeason();
+      if (!output.isConnected) return;
+      serverSeason = data;
       if (!serverSeason.season) {
+        $(".season").textContent = "Between seasons";
         output.textContent = "No season is open right now.";
         return;
       }
@@ -50,7 +57,8 @@ if (location.protocol === "http:" || location.protocol === "https:") {
         "Lines added": Number(counts.total)}) + '<div class="row spaced">' +
         link("published", "View published lines →") + '<small>Server data</small></div>';
     } catch {
-      output.insertAdjacentHTML("beforeend", "<p>Offline preview · Sample totals</p>");
+      output.textContent = "Season unavailable. Retrying…";
+      return false;
     }
   };
 }

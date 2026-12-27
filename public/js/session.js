@@ -109,9 +109,14 @@ async function checkSession() {
   try {
     const data = await requestAccount();
     if (account?.id !== data.member?.id || account?.role !== data.member?.role ||
-        account?.setup !== data.member?.setup) location.reload();
+        account?.setup !== data.member?.setup) {
+      location.reload();
+    } else if (account) {
+      account.lastDay = data.member.lastDay;
+    }
   } catch {
-    if (account) location.reload();
+    // Transport errors are not logouts. Preserve a draft until the next verified check.
+    if (account && route !== "playground" && route !== "blank") location.reload();
   }
 }
 document.addEventListener("visibilitychange", checkSession);

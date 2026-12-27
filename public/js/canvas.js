@@ -26,7 +26,7 @@ async function readCanvas() {
     return {season:{title:"Pixel City",canvas:{template:"city"},dayNumber:8,duration:30},
       lines,revision:lines.length};
   }
-  const response = await fetch("api.php?view=canvas", {cache:"no-store"});
+  const response = await fetch("api.php?view=canvas", {cache:"no-store",signal:AbortSignal.timeout(12000)});
   if (!response.ok) throw new Error("Cannot load this season.");
   return response.json();
 }
