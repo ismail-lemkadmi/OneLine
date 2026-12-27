@@ -77,7 +77,7 @@ erDiagram
 
 Compute lines, distinct builders, countries, likes received, streaks and badge progress from activity. Count a streak by consecutive UTC publication days. Never use the demo totals as starting balances.
 
-Proposed scoring for the first release follows the demo increment of 10 XP per visible contribution. Filter by season, country or UTC week for rankings. Recalculate eligibility when visibility changes. Level thresholds still need a product decision. Previously earned badges stay in the member’s history.
+Each visible contribution earns 10 XP. Filter by season, country or UTC week for rankings. Recalculate eligibility when visibility changes. Start at level 1 and advance every 100 XP. Previously earned badges stay in the member’s history.
 
 ## 4. Community and polls
 

@@ -22,7 +22,7 @@ php -S 127.0.0.1:8000 -t public
 
 Open [OneLine](http://127.0.0.1:8000/). The seeded home shows Pixel City with three authors, two countries and three lines. **View published lines** opens the latest 20 visible contributions. The list [updates automatically](../docs/realtime.md) and also supports manual refresh. Opening index.html without a server keeps the standalone demo.
 
-Omit `--seed` for an empty schema. The installer refuses a database that already contains tables. MySQL DDL can commit one statement at a time. If installation fails, inspect the error and retry in a fresh empty database. Demo fixtures are intended only for local development. They contain no active sessions.
+Omit `--seed` for the schema and default badge catalog without demo accounts. Existing installations can use the [badge migration](../docs/features.md). The installer refuses a database that already contains tables. MySQL DDL can commit one statement at a time. If installation fails, inspect the error and retry in a fresh empty database. Demo fixtures are intended only for local development. They contain no active sessions.
 
 ## Data conventions
 
@@ -34,7 +34,7 @@ Omit `--seed` for an empty schema. The installer refuses a database that already
 
 ## HTTP contract
 
-GET /api.php returns the active season, stats and up to 20 recent visible lines. With no current season the response contains a null season. An unavailable database returns HTTP 503. The homepage then labels the fallback totals as samples.
+GET /api.php returns the active season, stats and up to 20 recent visible lines. With no current season the response contains a null season. An unavailable database returns HTTP 503. The homepage retries loading the season.
 
 POST /api.php accepts JSON with a Bearer session token or a session cookie plus matching Origin and X-OneLine headers. The server looks up the digest in sessions and checks expiry, revocation and member status. Client-supplied member IDs never select the author. The integration test provisions its own temporary sessions. See [GitHub sign-in](../docs/authentication.md) for session setup.
 
@@ -44,7 +44,7 @@ POST /api.php accepts JSON with a Bearer session token or a session cookie plus 
 | vote | poll, choice | 200 with saved flag. Choice is the position in that poll |
 | moderate | report, decision, reason | 200 for hide, dismiss or undo. Requires moderator or admin |
 
-Invalid sessions return 401. Unauthorized moderation returns 403. Invalid JSON returns 400. Business rule violations return 422. Authenticated publication writes to MySQL. The votes and moderation controls still use sample data.
+Invalid sessions return 401. Unauthorized moderation returns 403. Invalid JSON returns 400. Business rule violations return 422. Authenticated publication writes to MySQL. Votes are stored in MySQL. The moderation screen remains a preview.
 
 ## Repeatable checks
 

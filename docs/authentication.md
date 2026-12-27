@@ -22,7 +22,7 @@ Open [Sign in](http://127.0.0.1:8000/#signin) using that exact hostname. Choose 
 - PHP 8.4 with PDO MySQL, writable PHP session storage, OpenSSL, a trusted CA store and HTTPS streams enabled via allow_url_fopen. Permit outbound HTTPS to github.com and api.github.com.
 - Serve only public/ at the root of the origin. Use a separate production OAuth app with the production HTTPS origin and the same /oauth.php path. APP_URL has no path, query or fragment. The application accepts plain HTTP only on localhost and 127.0.0.1.
 - Keep query strings on OAuth callbacks, authorization headers and cookie values out of access logs. Use shared PHP session storage across multiple web nodes. The PHP development server is for local testing only.
-- No migration is needed after the initial OneLine schema. Never install sample accounts in production.
+- For the current badge catalog see the [migration notes](features.md). Never install sample accounts in production.
 
 ## Flow
 
@@ -30,7 +30,7 @@ The [GitHub authorization flow](https://docs.github.com/en/apps/oauth-apps/build
 
 New accounts receive the member role and default preferences. Each successful login rotates the browser session. The cookie is HttpOnly, SameSite Lax and Secure on HTTPS. The database holds the session digest. Sessions expire after seven days and sign-out revokes the current session. Disabling a member denies access. Browser writes require a matching Origin and X-OneLine header. The bearer API remains available for existing clients.
 
-The public demo runs separately when index.html opens as a file. Demo identities have no server access. On HTTP, personal screens require a session. Moderator and admin roles can open the moderation preview. The PHP API checks reviewer privileges independently. Community and moderation UI actions are still previews.
+The public demo runs separately when index.html opens as a file. Demo identities have no server access. On HTTP, personal screens require a session. Moderator and admin roles can open the moderation preview. The PHP API checks reviewer privileges independently. Community posts and votes use the session. The moderation UI remains a preview.
 
 ## Verification
 
