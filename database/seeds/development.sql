@@ -19,12 +19,6 @@ INSERT INTO revisions(season_id,seq,contribution_id,kind,created_at)
 SELECT season_id,ROW_NUMBER() OVER (PARTITION BY season_id ORDER BY published_at,id),id,'publish',published_at
 FROM contributions;
 INSERT INTO reactions(member_id,contribution_id) VALUES (2,4);
-INSERT INTO badges(id,code,title,description,metric,target) VALUES
-(1,'first','First Line','Publish a line','lines',1),
-(2,'fire','On Fire','Build a seven-day streak','streak',7),
-(3,'favorite','Crowd Favorite','Receive 100 likes','likes',100),
-(4,'daily','Daily Builder','Reach 30 days','streak',30),
-(5,'world','World Builder','Join five seasons','seasons',5);
 INSERT INTO awards(id,member_id,badge_id) VALUES (1,1,1),(2,2,1),(3,3,1);
 INSERT INTO threads(id,season_id,category,title) VALUES
 (1,2,'discussion','What should we build next?'),(2,2,'ideas','Pitch a season');

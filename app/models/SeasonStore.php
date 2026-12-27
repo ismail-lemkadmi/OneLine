@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__.'/Progress.php';
+
 final class SeasonStore
 {
     public function __construct(private PDO $db) {}
@@ -62,7 +64,9 @@ final class SeasonStore
             if (!$result->rowCount()) {
                 throw new DomainException('Unavailable season or member');
             }
-            return $this->revision($season,'publish',(int)$this->db->lastInsertId(),null);
+            $seq = $this->revision($season,'publish',(int)$this->db->lastInsertId(),null);
+            Progress::unlock($this->db,$member);
+            return $seq;
         });
     }
 
