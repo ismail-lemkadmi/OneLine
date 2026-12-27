@@ -90,7 +90,7 @@ final class SeasonStore
         $this->transaction(function () use ($reviewer,$report,$action,$reason) {
             $target = $this->query('SELECT c.id,c.season_id FROM reports r
                 JOIN contributions c ON c.id=r.contribution_id WHERE r.id=?',[$report])->fetch();
-            if (!$target || !in_array($action,['hide','dismiss','undo'],true) || !trim($reason)) {
+            if (!$target || !in_array($action,['hide','dismiss','undo'],true) || !trim($reason) || !preg_match('/^.{1,500}$/usD',$reason)) {
                 throw new DomainException('Invalid decision');
             }
             $season = (int)$target['season_id'];
