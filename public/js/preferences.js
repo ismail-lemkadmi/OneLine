@@ -90,12 +90,19 @@ pages.settings.mount = () => {
       save();
       document.body.style.setProperty("--size", state.font + "px");
     };
-  $("#preferences").onsubmit = (e) => {
+  $("#preferences").onsubmit = async (e) => {
     e.preventDefault();
+    if (settings === 0 && !offline) {
+      if (await persistProfile(e.target)) {
+        render();
+        toast("Profile saved.");
+      }
+      return;
+    }
     if (settings === 0) updateProfile(e.target);
     for (const box of e.target.querySelectorAll("[type=checkbox]")) state[box.name] = box.checked;
     save();
     render();
-    toast("Settings saved locally.");
+    toast(offline ? "Settings saved locally." : "Preview settings applied for this page.");
   };
 };

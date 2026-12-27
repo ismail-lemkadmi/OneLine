@@ -3,14 +3,16 @@ const primaryRoutes = ["playground", "history", "museum", "leaderboard", "commun
 const menuLink = (id) =>
   `<a href="#${id}" ${route === id ? 'aria-current="page"' : ""}>${pages[id].label}</a>`;
 function render() {
+  if (!initialized) return;
   const activeAction = document.activeElement?.dataset.act;
   dispose?.();
   dispose = null;
-  const requested = location.hash.slice(1);
+  const requested = location.hash.slice(1).split("?")[0];
   if (requested === "blank" && route !== "blank") mode = 0;
-  route = Object.hasOwn(pages, requested) ? requested : "home";
+  route = resolvePage(Object.hasOwn(pages, requested) ? requested : "home");
+  if (!offline && route !== requested && requested) history.replaceState(null, "", "#" + route);
   const guest = !state.joined;
-  const available = Object.keys(pages).filter((id) => !["home", "onboarding", "signin"].includes(id));
+  const available = Object.keys(pages).filter((id) => canVisit(id) && !["home", "onboarding", "signin"].includes(id));
   document.body.classList.toggle("light", !!state.light);
   document.body.style.setProperty("--size", Number(state.font) + "px");
   document.title = "OneLine — " + pages[route].label;
@@ -25,7 +27,7 @@ function render() {
     <div id="drawer" class="panel">${available.map(menuLink).join("")}${guest ? "" : btn("logout", "Sign out")}</div></div>`;
   main.className = route === "home" ? "wrap home" : "wrap";
   main.innerHTML = pages[route].view();
-  $("footer").innerHTML = "Demo · Sample data and local changes " + (pages.docs ? menuLink("docs") : "");
+  $("footer").innerHTML = (offline ? "Demo · Local changes " : "Preview · Community and progress use sample data ") + (pages.docs ? menuLink("docs") : "");
   pages[route].mount?.();
   if (activeAction) {
     const replacement = [...main.querySelectorAll("[data-act]")].find(
@@ -61,4 +63,4 @@ window.addEventListener("hashchange", () => {
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 });
-render();
+boot();

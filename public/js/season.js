@@ -54,3 +54,35 @@ if (location.protocol === "http:" || location.protocol === "https:") {
     }
   };
 }
+
+let publishing = false;
+async function publishToServer(mode, source) {
+  if (publishing) return;
+  publishing = true;
+  const button = $('[data-act="publish"]');
+  button.disabled = true;
+  try {
+    const { season } = await fetchSeason();
+    if (!season) return toast("No season is open.");
+    const response = await fetch("api.php", {
+      method: "POST",
+      headers: {"Content-Type":"application/json", "X-OneLine":"1"},
+      body: JSON.stringify({action:"publish",season:season.id,mode,source})
+    });
+    if (response.status === 401) {
+      location.replace("/#signin");
+      location.reload();
+      return;
+    }
+    const result = await response.json();
+    if (response.ok || response.status === 409) account.lastDay = day();
+    if (!response.ok) return toast(result.error || "Unable to publish.");
+    toast("Published revision #" + result.revision);
+    go("published");
+  } catch {
+    toast("Check published lines before retrying.");
+  } finally {
+    publishing = false;
+    if (button.isConnected) button.disabled = used();
+  }
+}

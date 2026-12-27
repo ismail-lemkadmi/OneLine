@@ -28,9 +28,9 @@ function sandbox(blank) {
         <input id="code" maxlength="200" value="${esc(drafts[mode])}" spellcheck="false" autocomplete="off">
         <p id="hint">${hints[mode]}</p>
         <p id="error" role="alert"></p>
-        ${btn("publish", blank ? "Try in Pixel City ↗" : used() ? "Published today" : "Publish my line ↗", "primary wide")}
-        <p class="spaced">${blank ? "Practice only" : "Demo · Local save · Daily reset at 00:00 UTC"}</p>
-        ${link("history", "View history", "wide")}
+        ${btn("publish", blank ? "Try in Pixel City ↗" : !offline && !account ? "Sign in to publish" : used() ? "Published today" : "Publish my line ↗", "primary wide")}
+        <p class="spaced">${blank ? "Practice only" : offline ? "Demo · Local save · Daily reset at 00:00 UTC" : "Public line · Daily reset at 00:00 UTC"}</p>
+        ${link(offline ? "history" : "published", offline ? "View history" : "Published lines", "wide")}
       </div>
     </div>`;
 }
@@ -97,6 +97,10 @@ actions.publish = () => {
   if (!preview()) return;
   if (route === "blank") return go("playground");
   if (used()) return;
+  if (!offline) {
+    if (!account) return go("signin");
+    return publishToServer(modes[mode], drafts[mode]);
+  }
   state.lines.unshift({ date: day(), mode, code: drafts[mode], name: state.name });
   save();
   historyMode = 0;

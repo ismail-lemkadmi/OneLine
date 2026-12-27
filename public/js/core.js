@@ -15,10 +15,11 @@ const defaults = {
 const storageKey = "oneline.demo.v1";
 let state = { ...defaults };
 try {
-  Object.assign(state, JSON.parse(localStorage.getItem(storageKey)));
+  if (location.protocol === "file:") Object.assign(state, JSON.parse(localStorage.getItem(storageKey)));
 } catch {}
 let route, notice, dispose;
 function save() {
+  if (!offline) return;
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
   } catch {
@@ -38,7 +39,7 @@ function esc(value) {
     .replaceAll('"', "&quot;");
 }
 const day = () => new Date().toISOString().slice(0, 10);
-const used = () => state.lines.some((item) => item.date === day());
+const used = () => offline ? state.lines.some((item) => item.date === day()) : account?.lastDay === day();
 const go = (id) => (location.hash = id);
 const link = (id, label, style = "") => `<a class="btn ${style}" href="#${id}">${label}</a>`;
 const btn = (action, label, style = "") =>

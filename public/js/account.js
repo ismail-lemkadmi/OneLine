@@ -4,17 +4,28 @@ page(
   () => `<div class="grid equal auth">${city()}
   <div class="stack center"><img width="68" src="assets/icon.svg" alt="">
     ${title("Join OneLine", "Sign in to publish your daily line and keep track of what you build.")}
-    ${btn("join", "Continue with GitHub ↗", "primary wide")}
-    <small>Demo only · No GitHub connection</small>
+    ${offline ? btn("join", "Try offline demo", "primary wide") :
+      configured ? '<a class="btn primary wide" href="/oauth.php?start=1">Continue with GitHub ↗</a>' :
+      '<p>GitHub sign-in is not configured on this server.</p>'}
+    ${sessionError ? '<p role="alert">'+esc(sessionError)+'</p>' : ""}
     <a href="#playground">Prefer to look around? Watch Pixel City →</a>
   </div></div>`,
 );
 actions.join = () => {
+  if (!offline) return;
   state.joined = true;
   save();
   go(state.setup ? "dashboard" : "onboarding");
 };
-actions.logout = () => {
+actions.logout = async () => {
+  if (!offline) {
+    try {
+      await requestAccount({action:"logout"});
+      location.replace("/#signin");
+      location.reload();
+    } catch { toast("Unable to sign out. Please try again."); }
+    return;
+  }
   state.joined = false;
   save();
   go("signin");
@@ -38,9 +49,13 @@ function updateProfile(form) {
   for (const [key, value] of new FormData(form)) state[key] = value.trim();
   save();
 }
-document.addEventListener("submit", (event) => {
+document.addEventListener("submit", async (event) => {
   if (event.target.id !== "setup") return;
   event.preventDefault();
+  if (!offline) {
+    if (await persistProfile(event.target)) go("dashboard");
+    return;
+  }
   state.setup = state.joined = true;
   updateProfile(event.target);
   go("dashboard");
