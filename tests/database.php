@@ -59,7 +59,7 @@ function race(array $members): array
 
 installSchema($db,true);
 $scalar = fn($sql)=>$db->query($sql)->fetchColumn();
-verify(count($db->query('SHOW TABLES')->fetchAll())===18,'18 tables');
+verify(count($db->query('SHOW TABLES')->fetchAll())===19,'19 tables');
 verify($scalar("SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema=DATABASE()")>=29,'foreign keys');
 verify($store->overview()['stats']['total']===3,'seeded active season');
 verify(rejects(fn()=>$db->exec('INSERT INTO reactions VALUES(1,999,NOW())'),1452),'invalid FK');
