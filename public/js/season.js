@@ -1,0 +1,56 @@
+// Public, server-backed data stays separate from the browser's practice account.
+let serverSeason;
+async function fetchSeason() {
+  const response = await fetch("api.php", { cache: "no-store" });
+  if (!response.ok || !response.headers.get("Content-Type")?.includes("application/json")) {
+    throw new Error("Season unavailable");
+  }
+  return response.json();
+}
+
+function seasonMarkup(data) {
+  if (!data.season) return "<p>No season is open right now.</p>";
+  const { season, stats: counts, recent } = data;
+  const rows = recent.map(item =>
+    line(item.author, item.mode + " · " + item.utc_day, "#" + item.seq) +
+    "<code>" + esc(item.source) + "</code>"
+  ).join("");
+  return `<div class="row between"><h2>${esc(season.title)}</h2>
+    <small>Season ${Number(season.number)} · Database</small></div>
+    ${stats({Developers: Number(counts.builders), Countries: Number(counts.countries), "Lines added": Number(counts.total)})}
+    <div class="panel spaced"><h2>Recent contributions</h2>${rows || "<p>No contributions yet.</p>"}</div>`;
+}
+
+if (location.protocol === "http:" || location.protocol === "https:") {
+  page("published", "Published lines", () => `
+    <div class="row between"><h1>Published lines</h1>${btn("refresh", "Refresh")}</div>
+    <p>Shared data from the server. Practice lines stay in your browser.</p>
+    <section id="published" aria-live="polite">Loading…</section>`);
+  pages.published.mount = actions.refresh = async () => {
+    const output = $("#published");
+    try {
+      serverSeason = await fetchSeason();
+      output.innerHTML = seasonMarkup(serverSeason);
+    } catch {
+      output.textContent = "Unable to load the shared season. Try refreshing.";
+    }
+  };
+  pages.home.mount = async () => {
+    const output = $("#summary");
+    try {
+      serverSeason = await fetchSeason();
+      if (!serverSeason.season) {
+        output.textContent = "No season is open right now.";
+        return;
+      }
+      const { season, stats: counts } = serverSeason;
+      if (output !== $("#summary")) return;
+      $(".season").textContent = "●  Season " + String(season.number).padStart(2,"0") + " / " + season.title;
+      output.innerHTML = stats({Developers: Number(counts.builders), Countries: Number(counts.countries),
+        "Lines added": Number(counts.total)}) + '<div class="row spaced">' +
+        link("published", "View published lines →") + '<small>Server data</small></div>';
+    } catch {
+      output.insertAdjacentHTML("beforeend", "<p>Offline preview · Sample totals</p>");
+    }
+  };
+}

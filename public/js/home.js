@@ -11,7 +11,7 @@ page(
     </div>
     ${city()}
   </section>
-  ${stats({ Developers: "1,248", Countries: 42, "Lines added": (3806 + state.lines.length).toLocaleString("en-US") })}`,
+  <div id="summary">  ${stats({ Developers: "1,248", Countries: 42, "Lines added": (3806 + state.lines.length).toLocaleString("en-US") })}</div>`,
 );
 page(
   "watch",
