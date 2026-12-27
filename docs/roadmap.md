@@ -8,7 +8,7 @@
 - [x] 06. Connect the PHP season API to MySQL and show published lines on the homepage.
 - [x] 07. Implement [GitHub sign-in and account sessions](authentication.md).
   - [ ] Configure OAuth credentials on the target server and verify a live GitHub login.
-- [ ] 08. Build private previews and enforce one published line per user per UTC day.
+- [x] 08. Build the [shared Playground](playground.md) with private previews and one published line per user per UTC day.
 - [ ] 09. Stream accepted updates to connected browsers.
 - [ ] 10. Connect profiles, history, museum, leaderboard and community.
 - [ ] 11. Add admin moderation and audit history.
