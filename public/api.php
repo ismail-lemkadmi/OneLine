@@ -27,7 +27,7 @@ try {
     $db = database();
     $store = new SeasonStore($db);
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        respond(200, $store->overview());
+        respond(200, ($_GET['view'] ?? '') === 'canvas' ? $store->canvas() : $store->overview());
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         header('Allow: GET, POST');
@@ -53,8 +53,10 @@ try {
     if (!is_array($input)) throw new InvalidArgumentException();
     switch ($input['action'] ?? null) {
         case 'publish':
+            $base = $input['base'] ?? null;
+            if ($base !== null && (!is_int($base) || $base < 0)) throw new InvalidArgumentException();
             $seq = $store->publish($member,positiveId($input['season'] ?? null),
-                $input['mode'] ?? '', $input['source'] ?? '');
+                $input['mode'] ?? '', $input['source'] ?? '', $base);
             respond(201, ['revision'=>$seq]);
         case 'vote':
             $store->vote($member,positiveId($input['poll'] ?? null),positiveId($input['choice'] ?? null));
@@ -67,6 +69,7 @@ try {
             throw new InvalidArgumentException();
     }
 } catch (DomainException $e) {
+    if ($e->getMessage()==='Revision changed') respond(409,['error'=>'Revision changed','stale'=>true]);
     respond($e->getMessage()==='Moderator required'?403:422,['error'=>$e->getMessage()]);
 } catch (InvalidArgumentException|JsonException|TypeError $e) {
     respond(400,['error'=>'Invalid request']);

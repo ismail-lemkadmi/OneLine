@@ -36,7 +36,7 @@ final class SeasonStore
         return $seq;
     }
 
-    public function publish(int $member, int $season, string $mode, string $source): int
+    public function publish(int $member, int $season, string $mode, string $source, ?int $base = null): int
     {
         $rules = [
             'HTML' => '~^<(h1|p|strong|em|button)>[^<>]+</\1>$~iuD',
@@ -47,8 +47,13 @@ final class SeasonStore
             || !preg_match($rules[$mode], trim($source))) {
             throw new DomainException('Invalid line');
         }
-        return $this->transaction(function () use ($member,$season,$mode,$source) {
+        return $this->transaction(function () use ($member,$season,$mode,$source,$base) {
             $this->query('SELECT id FROM seasons WHERE id=? FOR UPDATE', [$season]);
+            if ($base !== null) {
+                $last = $this->query('SELECT seq FROM revisions WHERE season_id=? ORDER BY seq DESC LIMIT 1 FOR UPDATE',
+                    [$season])->fetchColumn();
+                if ($base !== (int)$last) throw new DomainException('Revision changed');
+            }
             $result = $this->query("INSERT INTO contributions(member_id,season_id,mode,source,published_at)
                 SELECT m.id,s.id,?,?,UTC_TIMESTAMP(6) FROM members m JOIN seasons s ON s.id=?
                 WHERE m.id=? AND m.enabled=1 AND s.status='active'
@@ -110,6 +115,30 @@ final class SeasonStore
                     [(int)(bool)$hidden,$target['id']]);
                 $this->revision($season,$hidden?'hide':'restore',null,$decision);
             }
+        });
+    }
+
+    /** One consistent snapshot, including revisions beyond the public activity feed. */
+    public function canvas(): array
+    {
+        return $this->transaction(function () {
+            $season = $this->query("SELECT id,number,title,canvas,
+                TIMESTAMPDIFF(DAY,starts_at,UTC_TIMESTAMP(6))+1 AS dayNumber,
+                CEIL(TIMESTAMPDIFF(SECOND,starts_at,ends_at)/86400) AS duration,
+                UNIX_TIMESTAMP() AS clock
+                FROM seasons WHERE status='active' AND starts_at<=UTC_TIMESTAMP(6)
+                AND ends_at>UTC_TIMESTAMP(6)")->fetch();
+            if (!$season) return ['season'=>null];
+            $season['canvas'] = json_decode($season['canvas'],true,32,JSON_THROW_ON_ERROR);
+            $params = [$season['id']];
+            $revision = (int)$this->query('SELECT MAX(seq) FROM revisions WHERE season_id=?',
+                $params)->fetchColumn();
+            $lines = $this->query("SELECT r.seq,c.mode,c.source,
+                IF(p.hide_work,'Anonymous',m.display_name) AS author
+                FROM revisions r JOIN contributions c ON c.id=r.contribution_id
+                JOIN members m ON m.id=c.member_id JOIN preferences p ON p.member_id=m.id
+                WHERE r.season_id=? AND c.hidden_at IS NULL ORDER BY r.seq", $params)->fetchAll();
+            return compact('season','revision','lines');
         });
     }
 
