@@ -1,4 +1,5 @@
 const main = $("main");
+$("#skipContent").addEventListener("click", () => main.focus());
 const primaryRoutes = ["playground", "history", "museum", "leaderboard", "community"];
 const menuLink = (id) =>
   `<a href="#${id}" ${route === id ? 'aria-current="page"' : ""}>${pages[id].label}</a>`;
@@ -22,7 +23,7 @@ function render() {
       .filter((id) => pages[id])
       .map(menuLink)
       .join("")}</nav>
-    <a class="login" href="#${guest ? "signin" : "dashboard"}">${guest ? "Sign in" : avatar(state.name)}</a>
+    <a class="login" aria-label="${guest ? "Sign in" : "Dashboard"}" href="#${guest ? "signin" : "dashboard"}">${guest ? "Sign in" : avatar(state.name)}</a>
     <button id="menu" aria-label="Navigation" aria-expanded="false" aria-controls="drawer"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M2 4h16M2 10h16M2 16h16"/></svg></button>
     <div id="drawer" class="panel">${available.map(menuLink).join("")}${guest ? "" : btn("logout", "Sign out")}</div></div>`;
   main.className = route === "home" ? "wrap home" : "wrap";

@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101014" />
     <title>OneLine — One website. One line a day.</title>
@@ -26,6 +28,7 @@
     <script defer src="js/start.js"></script>
   </head>
   <body>
+    <button type="button" id="skipContent">Skip to main content</button>
     <header></header>
     <main class="wrap" tabindex="-1"></main>
     <footer class="wrap"></footer>

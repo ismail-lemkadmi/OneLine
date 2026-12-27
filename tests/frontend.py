@@ -24,6 +24,14 @@ def screen(id):
  goto(id)
  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),id
  assert p.locator('main h1').count(),id
+p.keyboard.press("Tab")
+assert p.evaluate('document.activeElement.id === "skipContent"')
+p.keyboard.press("Enter")
+assert p.evaluate('document.activeElement === document.querySelector("main")')
+assert p.evaluate("""() => [
+  ["HTML", "<span>Unsupported</span>"], ["HTML","<p><em>nested</em></p>"],
+  ["CSS","margin: 5px"], ["Actions", 'add("cat",11,0)']
+].every(([kind,source]) => !parseEdit(kind,source))""")
 for w in [360,1040]:
  p.set_viewport_size({'width':w,'height':800})
  for id in p.evaluate('Object.keys(pages)'):screen(id)
