@@ -9,7 +9,7 @@ page(
   <div class="grid equal"><div class="panel">${archive()}<h2>The Blank Page</h2>
     <p>Season 01 · 8,142 lines</p>${link("season", "Explore season →", "primary wide")}</div>
     <div class="panel"><div class="spaced">${city()}</div><h2>Pixel City</h2><p>Season 02 · In progress</p>
-    ${link("watch", "Watch live ↗", "wide")}</div></div>`,
+    ${link("watch", "View site ↗", "wide")}</div></div>`,
 );
 const builders = [
   ["Yuki", "Japan", 1420, 190],

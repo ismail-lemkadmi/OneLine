@@ -38,7 +38,7 @@ function esc(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 }
-const day = () => new Date().toISOString().slice(0, 10);
+const day = () => new Date(Date.now()+serverOffset).toISOString().slice(0, 10);
 const used = () => offline ? state.lines.some((item) => item.date === day()) : account?.lastDay === day();
 const go = (id) => (location.hash = id);
 const link = (id, label, style = "") => `<a class="btn ${style}" href="#${id}">${label}</a>`;

@@ -8,7 +8,7 @@ page(
       configured ? '<a class="btn primary wide" href="/oauth.php?start=1">Continue with GitHub ↗</a>' :
       '<p>GitHub sign-in is not configured on this server.</p>'}
     ${sessionError ? '<p role="alert">'+esc(sessionError)+'</p>' : ""}
-    <a href="#playground">Prefer to look around? Watch Pixel City →</a>
+    <a href="#watch">Prefer to look around? View the shared site →</a>
   </div></div>`,
 );
 actions.join = () => {
@@ -53,7 +53,7 @@ document.addEventListener("submit", async (event) => {
   if (event.target.id !== "setup") return;
   event.preventDefault();
   if (!offline) {
-    if (await persistProfile(event.target)) go("dashboard");
+    if (await persistProfile(event.target)) go(restorePending() ? "playground" : "dashboard");
     return;
   }
   state.setup = state.joined = true;

@@ -18,13 +18,13 @@ function seasonMarkup(data) {
   return `<div class="row between"><h2>${esc(season.title)}</h2>
     <small>Season ${Number(season.number)} · Database</small></div>
     ${stats({Developers: Number(counts.builders), Countries: Number(counts.countries), "Lines added": Number(counts.total)})}
-    <div class="panel spaced"><h2>Recent contributions</h2>${rows || "<p>No contributions yet.</p>"}</div>`;
+    <div class="row spaced">${link("watch","View shared site")}${link("playground","Open playground")}</div><div class="panel spaced"><h2>Recent contributions</h2>${rows || "<p>No contributions yet.</p>"}</div>`;
 }
 
 if (location.protocol === "http:" || location.protocol === "https:") {
   page("published", "Published lines", () => `
     <div class="row between"><h1>Published lines</h1>${btn("refresh", "Refresh")}</div>
-    <p>Shared data from the server. Practice lines stay in your browser.</p>
+    <p>Shared data from the server. Private previews stay in your browser.</p>
     <section id="published" aria-live="polite">Loading…</section>`);
   pages.published.mount = actions.refresh = async () => {
     const output = $("#published");
@@ -56,18 +56,18 @@ if (location.protocol === "http:" || location.protocol === "https:") {
 }
 
 let publishing = false;
-async function publishToServer(mode, source) {
+async function publishToServer(mode, source, base) {
   if (publishing) return;
   publishing = true;
   const button = $('[data-act="publish"]');
   button.disabled = true;
   try {
-    const { season } = await fetchSeason();
+    const { season } = base;
     if (!season) return toast("No season is open.");
     const response = await fetch("api.php", {
       method: "POST",
       headers: {"Content-Type":"application/json", "X-OneLine":"1"},
-      body: JSON.stringify({action:"publish",season:season.id,mode,source})
+      body: JSON.stringify({action:"publish",season:season.id,base:base.revision,mode,source})
     });
     if (response.status === 401) {
       location.replace("/#signin");
@@ -75,14 +75,19 @@ async function publishToServer(mode, source) {
       return;
     }
     const result = await response.json();
+    if (result.stale) {
+      const message = "The site changed. Review the refreshed preview and publish again.";
+      if (route === "playground") await loadScene(message);
+      return toast(message);
+    }
     if (response.ok || response.status === 409) account.lastDay = day();
     if (!response.ok) return toast(result.error || "Unable to publish.");
     toast("Published revision #" + result.revision);
-    go("published");
+    if (route === "playground") go("published");
   } catch {
     toast("Check published lines before retrying.");
   } finally {
     publishing = false;
-    if (button.isConnected) button.disabled = used();
+    if (route === "playground" || route === "blank") updateQuota();
   }
 }

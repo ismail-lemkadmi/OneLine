@@ -1,110 +1,171 @@
 const modes = ["HTML", "CSS", "Actions"];
-const samples = ["<h1>Hello, world!</h1>", "color: #7541cc;", 'add("palm", 8, 4)'];
+const samples = ["<h1>Hello, world!</h1>", "color: #7541cc;", 'add("star", 2, 8)'];
 const hints = [
   "One h1, p, strong, em or button element with plain text.",
   "Try color or background-color with a six-digit hex value, or font-size from 12px to 48px.",
-  "Add a palm, star, cat or lamp at x and y coordinates from 0 to 10.",
+  "Tap the scene to position a palm, star, cat or lamp. Coordinates range from 0 to 10.",
 ];
 const icons = { palm: "🌴", star: "⭐", cat: "🐈", lamp: "🏮" };
 let mode = 2,
   drafts = [...samples],
   narrow = false,
   guide = 0;
+let snapshot, overlay, viewingDraft = true, serverOffset = 0;
+const emptyCanvas = {season:{canvas:{template:"blank"}},lines:[],revision:0};
 function sandbox(blank) {
-  return `<div class="row between"><h1>${blank ? "Blank Page" : "Pixel City"}</h1><small>Day ${blank ? "01" : "08"} / 30</small></div>
-    <div class="grid spaced">
+  return `<div class="row between"><h1 id="sceneName">${blank?"Blank Page":"Playground"}</h1><small id="version"></small></div>
+    <div class="grid spaced studio">
       <div class="stack">
         <div class="panel">
-          <div class="row between"><small>● Private preview</small>${btn("size", narrow ? "Desktop" : "Mobile")}</div>
-          <div id="stage" class="${narrow ? "narrow" : ""}">${blank ? "" : city()}<div id="sample"></div></div>
-          <div class="row between">${link(blank ? "playground" : "blank", blank ? "Pixel City →" : "Day 01 · Blank Page")}${link("docs", "Guide")}</div>
+          <div class="row between">
+            <small id="viewLabel">Private preview</small>
+            <div class="row">
+              ${blank?"":btn("compareLine","See original")}
+              ${btn("size",narrow?"Desktop":"Mobile")}
+            </div>
+          </div>
+          <div id="stage" class="world ${narrow?"narrow":""}"></div>
+          <div class="row between">
+            ${link(blank?"playground":"blank",blank?"Back to season":"Blank practice")}
+            ${blank?"":btn("reloadScene","Refresh")}
+            ${link("docs","Guide")}
+          </div>
+          <p id="sceneStatus" role="status"></p>
         </div>
-        ${blank ? "<p>Try a single heading on a blank canvas. This practice area does not use your daily line.</p>" : feed()}
+        <div id="contributors"></div>
       </div>
       <div class="panel">
-        <div class="row between"><h2>Your daily line</h2><small>${blank ? "Practice" : used() ? "0 left" : "1 left"}</small></div>
-        ${tabs(modes, mode, "mode")}
-        <label for="code">${modes[mode]} · <span id="count"></span></label>
-        <input id="code" maxlength="200" value="${esc(drafts[mode])}" spellcheck="false" autocomplete="off">
+        <div class="row between"><h2>Your daily line</h2><small id="remaining"></small></div>
+        ${tabs(modes,mode,"mode")}
+        <div class="row between"><label for="code">${modes[mode]}</label><small id="count"></small></div>
+        <div class="sourceLine"><span aria-hidden="true">1</span><input id="code" maxlength="200" value="${esc(drafts[mode])}" spellcheck="false" autocomplete="off" aria-describedby="hint error"></div>
+        <div class="row between"><button class="accent" data-act="exampleLine">Use example</button><button data-act="clearLine">Clear</button></div>
         <p id="hint">${hints[mode]}</p>
         <p id="error" role="alert"></p>
-        ${btn("publish", blank ? "Try in Pixel City ↗" : !offline && !account ? "Sign in to publish" : used() ? "Published today" : "Publish my line ↗", "primary wide")}
-        <p class="spaced">${blank ? "Practice only" : offline ? "Demo · Local save · Daily reset at 00:00 UTC" : "Public line · Daily reset at 00:00 UTC"}</p>
-        ${link(offline ? "history" : "published", offline ? "View history" : "Published lines", "wide")}
+        <button disabled class="btn primary wide" data-act="publish">Loading…</button>
+        <p class="spaced" id="timer"></p>
+        ${link(offline?"history":"published",offline?"View history":"Published lines","wide")}
       </div>
     </div>`;
 }
+function updateQuota() {
+  const blank = route === "blank";
+  const button = $('[data-act="publish"]');
+  const spent = !blank && used();
+  const now = new Date(Date.now()+serverOffset);
+  const seconds = 86400 - now.getUTCHours()*3600 - now.getUTCMinutes()*60 - now.getUTCSeconds();
+  const left = [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
+    .map(n=>String(n).padStart(2,"0")).join(":");
+  $("#timer").textContent = blank?"Practice only · No daily line used":
+    (offline?"Local demo":"Public line")+" · Reset in "+left+" (00:00 UTC)";
+  $("#remaining").textContent = blank?"Practice":spent?"0 left":"1 left";
+  button.textContent = blank?"Try in season ↗":!offline&&!account?"Sign in to publish":
+    spent?"Published today":publishing?"Publishing…":"Publish my line ↗";
+  button.disabled = !snapshot || spent || publishing || !viewingDraft || $("#code").getAttribute("aria-invalid")==="true";
+}
 function preview() {
-  const code = $("#code").value;
-  drafts[mode] = code;
-  $("#count").textContent = code.length + " / 200";
-  const target = $("#sample");
-  target.replaceChildren();
-  target.removeAttribute("style");
-  const text = code.trim();
-  let valid = false;
-  // Parse only the published demo grammar. Never interpret user input as markup or script.
-  if (mode === 0) {
-    const match = text.match(/^<(h1|p|strong|em|button)>([^<>]+)<\/\1>$/i);
-    if (match) {
-      const child = document.createElement(match[1]);
-      child.textContent = match[2];
-      if (match[1].toLowerCase() === "button") child.className = "btn primary";
-      target.append(child);
-      valid = true;
+  const source = $("#code").value;
+  drafts[mode] = source;
+  $("#count").textContent = source.length+" / 200";
+  const edit = parseEdit(modes[mode],source);
+  $("#code").setAttribute("aria-invalid",String(!edit));
+  $("#error").textContent = edit || !source ? "" : "Unsupported line. Check the example for this mode.";
+  $("#viewLabel").textContent = viewingDraft?"Private preview":"Published version";
+  const compare = $('[data-act="compareLine"]');
+  if (compare) compare.textContent = viewingDraft?"See original":"See my line";
+  overlay?.(viewingDraft ? edit : null);
+  updateQuota();
+  return !!edit;
+}
+let loadId = 0;
+async function loadScene(message = "") {
+  const stage = $("#stage");
+  const ticket = ++loadId;
+  const blank = route === "blank";
+  snapshot = overlay = null;
+  $("#sceneStatus").textContent = blank?"":"Loading the current season…";
+  preview();
+  try {
+    const data = blank ? emptyCanvas : await readCanvas();
+    if (!stage.isConnected || ticket !== loadId) return;
+    const {season,lines,revision} = data;
+    if (!season) throw new Error("No season is open. You can still practice on a blank page.");
+    if (season.clock) serverOffset = Number(season.clock)*1000-Date.now();
+    if (!blank) {
+      $("#sceneName").textContent = season.title;
+      $("#version").textContent = "Day "+season.dayNumber+" / "+season.duration+" · v"+revision;
+      $("#contributors").innerHTML = '<div class="panel"><h3>Latest contributions</h3>'+
+        (lines.slice(-3).reverse().map(row=>line(row.author,row.mode+" · "+row.source,"#"+row.seq)).join("") ||
+        "<p>Start this season with the first line.</p>")+"</div>";
     }
-  } else if (mode === 1) {
-    const rule =
-      text.match(/^(color|background-color)\s*:\s*(#[a-f0-9]{6});?$/i) ||
-      text.match(/^(font-size)\s*:\s*((?:1[2-9]|[23]\d|4[0-8])px);?$/i);
-    target.textContent = "Hello, world!";
-    if (rule) {
-      target.style.setProperty(rule[1].toLowerCase(), rule[2]);
-      valid = true;
-    }
-  } else {
-    const match = text.match(/^add\("(palm|star|cat|lamp)",\s*(10|\d),\s*(10|\d)\);?$/);
-    if (match) {
-      target.textContent = icons[match[1]];
-      target.style.cssText = "background:transparent;padding:0;font-size:36px;";
-      target.style.left = 10 + 8 * Number(match[2]) + "%";
-      target.style.top = 90 - 8 * Number(match[3]) + "%";
-      valid = true;
+    snapshot = data;
+    overlay = drawCanvas(stage,data);
+    $("#sceneStatus").textContent = message;
+    preview();
+  } catch (error) {
+    if (stage.isConnected && ticket===loadId) {
+      stage.replaceChildren();
+      $("#sceneStatus").textContent = error.message;
     }
   }
-  $("#error").textContent = valid ? "" : "Unsupported line. Follow the example in the guide.";
-  $("[data-act=publish]").disabled = !valid || (route === "playground" && used());
-  return valid;
 }
-for (const id of ["blank", "playground"]) {
-  page(id, id === "blank" ? "First contribution" : "Playground", () => sandbox(id === "blank"));
+for (const id of ["blank","playground"]) {
+  page(id,id==="blank"?"First contribution":"Playground",()=>sandbox(id==="blank"));
   pages[id].mount = () => {
-    $("#code").oninput = preview;
-    preview();
+    viewingDraft = true;
+    if (mode===2) {
+      const stage = $("#stage");
+      stage.classList.add("placeable");
+      stage.onclick = event => {
+        if (!viewingDraft || !snapshot) return;
+        const bounds = stage.getBoundingClientRect();
+        const clamp = n => Math.max(0, Math.min(10, Math.round(n)));
+        const x = clamp(((event.clientX-bounds.left)/bounds.width*100-9)/8.2);
+        const y = clamp((90-(event.clientY-bounds.top)/bounds.height*100)/8);
+        const icon = parseEdit("Actions",$("#code").value)?.icon || "star";
+        $("#code").value = 'add("' + icon + '", ' + x + ', ' + y + ')';
+        $("#code").oninput();
+      };
+    }
+    $("#code").oninput = () => { viewingDraft=true; preview(); };
+    loadScene();
+    const timer = setInterval(updateQuota,1000);
+    dispose = () => clearInterval(timer);
   };
+}
+actions.reloadScene = () => loadScene();
+actions.compareLine = () => { viewingDraft=!viewingDraft; preview(); };
+actions.exampleLine = () => setLine(samples[mode]);
+actions.clearLine = () => setLine("");
+function setLine(value) {
+  $("#code").value = value;
+  $("#code").oninput();
+  $("#code").focus();
 }
 actions.size = (_, button) => {
   narrow = !narrow;
-  $("#stage").classList.toggle("narrow", narrow);
-  button.textContent = narrow ? "Desktop" : "Mobile";
+  $("#stage").classList.toggle("narrow",narrow);
+  button.textContent = narrow?"Desktop":"Mobile";
 };
-actions.mode = (i) => {
+actions.mode = i => {
   mode = i;
   render();
   $("#code").focus();
 };
 actions.publish = () => {
-  if (!preview()) return;
-  if (route === "blank") return go("playground");
+  if (!preview() || !snapshot || !viewingDraft || publishing) return;
+  if (route==="blank") return go("playground");
   if (used()) return;
   if (!offline) {
-    if (!account) return go("signin");
-    return publishToServer(modes[mode], drafts[mode]);
+    if (!account) {
+      try { sessionStorage.setItem("ol.pending",JSON.stringify({mode,source:drafts[mode]})); } catch {}
+      return go("signin");
+    }
+    return publishToServer(modes[mode],drafts[mode],snapshot);
   }
-  state.lines.unshift({ date: day(), mode, code: drafts[mode], name: state.name });
+  state.lines.unshift({date:day(),mode,code:drafts[mode],name:state.name});
   save();
-  historyMode = 0;
-  selected = 0;
+  historyMode = selected = 0;
   go("history");
   toast("Daily line saved to this browser.");
 };
@@ -115,7 +176,7 @@ page(
   ${title("Write your first line", "One line per day, up to 200 characters.")}
   ${tabs(modes, guide, "guide")}
   <div class="grid"><div class="panel stack">
-    <h2>${["Create a heading", "Change the color", "Plant a palm"][guide]}</h2>
+    <h2>${["Create a heading", "Change the color", "Place a star"][guide]}</h2>
     <code>${esc(samples[guide])}</code>
     <p>Preview your line as often as you like. Only publishing uses your daily line.</p>
     <h3>Rules</h3><p>${hints[guide]} Scripts and external resources are blocked.</p>

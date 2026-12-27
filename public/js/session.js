@@ -56,6 +56,17 @@ function resolvePage(id) {
   return id;
 }
 
+function restorePending() {
+  try {
+    const item = JSON.parse(sessionStorage.getItem("ol.pending"));
+    sessionStorage.removeItem("ol.pending");
+    if (!item || !Number.isInteger(item.mode) || !parseEdit(modes[item.mode],item.source)) return false;
+    mode = item.mode;
+    drafts[mode] = item.source;
+    return true;
+  } catch { return false; }
+}
+
 async function boot() {
   if (!offline) {
     const reason = new URLSearchParams(location.hash.split("?")[1]).get("error");
@@ -65,6 +76,9 @@ async function boot() {
     } catch {
       applySession({configured:false,member:null});
       sessionError = "Account service unavailable. Please reload.";
+    }
+    if (account?.setup && location.hash === "#dashboard" && restorePending()) {
+      history.replaceState(null,"","#playground");
     }
     initialized = true;
   }

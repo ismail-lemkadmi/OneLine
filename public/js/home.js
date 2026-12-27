@@ -7,30 +7,28 @@ page(
       <div class="season">● &nbsp; Season 02 &nbsp; / &nbsp; Pixel City</div>
       <h1>One website.<br>One line<br><span>a day.</span></h1>
       <p>Build a website with developers around the world. Add one line of code every day and see what grows.</p>
-      <div class="actions">${link("playground", "Start coding ↗", "primary")}${link("watch", "Watch live")}</div>
+      <div class="actions">${link("playground", "Start coding ↗", "primary")}${link("watch", "View site")}</div>
     </div>
     ${city()}
   </section>
   <div id="summary">  ${stats({ Developers: "1,248", Countries: 42, "Lines added": (3806 + state.lines.length).toLocaleString("en-US") })}</div>`,
 );
-page(
-  "watch",
-  "Watch live",
-  () => `
-  ${title("Pixel City", "Simulated activity · Season 02")}
-  <div class="grid"><div class="stack">${city()}<div class="row between"><strong id="event"></strong>${btn("pause", "Pause")}</div></div>
-  <div class="stack">${feed()}${link("playground", "Start coding ↗", "primary")}</div></div>`,
-);
-pages.watch.mount = () => {
-  let index = 0,
-    paused = false;
-  const step = () => {
-    if (paused) return;
-    const [name, detail] = activity[index++ % activity.length];
-    $("#event").textContent = name + " · " + detail;
-  };
-  step();
-  const timer = setInterval(step, 2500);
-  dispose = () => clearInterval(timer);
-  actions.pause = (_, el) => (el.textContent = (paused = !paused) ? "Resume" : "Pause");
+page("watch", "Shared site", () => `
+  <div class="row between"><h1 id="sharedTitle">Shared site</h1>${btn("refreshSite","Refresh")}</div>
+  <p id="sharedStatus" role="status">Loading…</p>
+  <div class="world publishedWorld" id="publicSite"></div>
+  <div class="row spaced">${link("playground","Add a line ↗","primary")}
+    ${link(offline?"history":"published","See contributions")}</div>`);
+pages.watch.mount = actions.refreshSite = async () => {
+  const site = $("#publicSite");
+  try {
+    const data = await readCanvas();
+    if (!site.isConnected) return;
+    if (!data.season) throw new Error("No season is open.");
+    $("#sharedTitle").textContent = data.season.title;
+    $("#sharedStatus").textContent = "Version "+data.revision+" · "+data.lines.length+" visible lines";
+    drawCanvas(site,data);
+  } catch (error) {
+    if (site.isConnected) $("#sharedStatus").textContent = error.message;
+  }
 };
