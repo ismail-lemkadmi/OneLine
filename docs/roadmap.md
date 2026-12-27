@@ -28,3 +28,11 @@ Use the [atlas](design/OneLine-Design.pdf) screen numbers for comparisons.
 - [x] Build notifications, settings, documentation and moderation (14–17).
 
 Check keyboard navigation, visible focus, asset loading and horizontal overflow at 360 px and 1040 px for each page.
+
+## Database tasks
+
+- [x] Define the [conceptual data model (MCD)](database/mcd.md) and business rules.
+- [ ] Translate the model into relations and keys (MLD).
+- [ ] Choose MySQL column types, constraints and indexes.
+- [ ] Create migrations and development seeds.
+- [ ] Test relationships, daily limits, concurrent writes and moderation replay.
